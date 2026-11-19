@@ -146,7 +146,7 @@ function upgradeBatch(s: StudioState): StudioState {
   return next;
 }
 
-const FIXED_TEMPLATE_UPGRADE_KEY = "forcoffee.upgrade.fixed-template.2026-11-16.v1";
+const FIXED_TEMPLATE_UPGRADE_KEY = "forcoffee.upgrade.fixed-template.2026-11-19.v1";
 const LEVELS_UPGRADE_KEY = "forcoffee.upgrade.levels.v2";
 function upgradeLevelMarks(s: StudioState): StudioState {
   if (localStorage.getItem(LEVELS_UPGRADE_KEY)) return s;

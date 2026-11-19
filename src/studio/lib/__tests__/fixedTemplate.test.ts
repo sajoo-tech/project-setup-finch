@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { initialState, upgradeFixedTemplate } from "../productState";
-import { textLayer, frontLabelDesign } from "../design";
+import { textLayer, imageLayer, frontLabelDesign, BACK_TEMPLATE_ASPECT } from "../design";
 import { BACK_TEMPLATE_URL } from "../../data/products";
 
 describe("fixed template replacement", () => {
@@ -28,6 +28,30 @@ describe("fixed template replacement", () => {
     state.products[slug].design = frontLabelDesign();
     const next = upgradeFixedTemplate(state);
     expect(next.products[slug]?.design).toEqual(state.products[slug].design);
+    expect(upgradeFixedTemplate(next)).toEqual(next);
+  });
+  it("moves the four source notes into the new taste box and retires old fixed fields", () => {
+    const state = initialState();
+    const product = state.products["colombia-supremo"];
+    if (!product) throw new Error("Missing Colombia");
+    const oldTaste = ["Gövde", "Asidite", "Aroma", "İçim dengesi", "Bitiş"].map((name, i) =>
+      textLayer({ name: `Tat · ${name}`, text: ["{body}", "{acidity}", "{aroma}", "{balance}", "{finish}"][i]!, x: 0.06, y: 0.28 + i * 0.04, w: 0.25, h: 0.04 }),
+    );
+    product.design.layers = product.design.layers.filter((l) => l.name !== "Tat profili");
+    product.design.layers.push(
+      ...oldTaste,
+      textLayer({ name: "Alt başlık", text: "{subtitle}", x: 0.2, y: 0.18, w: 0.5, h: 0.03 }),
+      imageLayer({ name: "Bayrak", src: "flag:auto", x: 0.4, y: 0.21, w: 0.1, h: 0.02 }),
+    );
+    const next = upgradeFixedTemplate(state);
+    const design = next.products["colombia-supremo"]!.design;
+    expect(design.aspect).toBe(BACK_TEMPLATE_ASPECT);
+    expect(design.layers.filter((l) => l.name === "Tat profili")).toHaveLength(1);
+    expect(design.layers.some((l) => l.name.startsWith("Tat · "))).toBe(false);
+    expect(design.layers.find((l) => l.name === "Tat profili")).toMatchObject({ text: "{notes}", x: 0.045, y: 0.351 });
+    expect(design.layers.find((l) => l.name === "Alt başlık")?.visible).toBe(false);
+    expect(design.layers.find((l) => l.name === "Bayrak")?.visible).toBe(false);
+    expect(next.products["colombia-supremo"]?.info.notes.split("\n")).toHaveLength(4);
     expect(upgradeFixedTemplate(next)).toEqual(next);
   });
 });

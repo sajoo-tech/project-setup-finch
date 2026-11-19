@@ -4,6 +4,7 @@ import { addMonths, formatDate } from "../dates";
 import { applyProductPatch, newProductState } from "../productState";
 import { resolveText } from "../tokens";
 import { BASE_PRODUCTS } from "../../data/products";
+import { textLayer } from "../design";
 
 describe("studio rules", () => {
   it("4'lü A4 dikey 2x2", () => { const l = computeLayout({ layout: "4", customW: 0, customH: 0, customOrientation: "portrait", margin: 0, gap: 0 }); expect([l.pageW, l.pageH, l.cells.length]).toEqual([210, 297, 4]); expect(l.cells[0]!.w).toBeCloseTo(105); });
@@ -34,7 +35,8 @@ describe("ürün adı ve alt başlık", () => {
     const s = initialState();
     const slug = "kenya-aa";
     const p = s.products[slug]!;
-    const old = { ...s, products: { ...s.products, [slug]: { ...p, info: { ...p.info, altitude: "", name: "Benim Kenya" }, design: { ...p.design, layers: p.design.layers.map((l) => (l.type === "text" && l.text === "{subtitle}" ? { ...l, text: "{category} · {origin}" } : l)) } } } };
+    const legacyLayers = [...p.design.layers, textLayer({ name: "Alt başlık", text: "{category} · {origin}", x: 0.2, y: 0.18, w: 0.5, h: 0.03 })];
+    const old = { ...s, products: { ...s.products, [slug]: { ...p, info: { ...p.info, altitude: "", name: "Benim Kenya" }, design: { ...p.design, layers: legacyLayers } } } };
     const up = upgradeSubtitle(old, BASE_PRODUCTS);
     expect(up.products[slug]?.info.altitude).toBe("1.700–1.900 m");
     expect(up.products[slug]!.info.name).toBe("Benim Kenya");

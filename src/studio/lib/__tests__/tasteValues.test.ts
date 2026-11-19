@@ -5,14 +5,11 @@ import { backLabelDesign } from "../design";
 const taste = ["{body}", "{acidity}", "{aroma}", "{balance}", "{finish}"];
 
 describe("tat profili değerleri", () => {
-  it("new labels use bold, darker, larger taste values", () => {
-    const ls = backLabelDesign().layers.filter((l) => l.type === "text" && taste.includes(l.text));
-    expect(ls).toHaveLength(5);
-    for (const l of ls) if (l.type === "text") {
-      expect(l.weight).toBe("700");
-      expect(l.color).toBe("#17233B");
-      expect(l.fontSize).toBeCloseTo(0.019);
-    }
+  it("new labels use the product's four source notes in one taste field", () => {
+    const layers = backLabelDesign().layers;
+    expect(layers.filter((l) => l.name === "Tat profili")).toHaveLength(1);
+    expect(layers.find((l) => l.name === "Tat profili")).toMatchObject({ type: "text", text: "{notes}" });
+    expect(layers.some((l) => l.type === "text" && taste.includes(l.text))).toBe(false);
   });
   it("upgrade changes only taste values and the template image", () => {
     const s = initialState();

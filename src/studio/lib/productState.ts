@@ -171,18 +171,33 @@ export function upgradeBatchPrint(s: StudioState): StudioState {
   return { ...s, print: { ...s.print, batch } };
 }
 
-/** Replace the fixed back artwork and relocate its fields, keeping product data and custom layers. */
+/** Replace the fixed artwork and its recognized fields; custom artwork and product data stay intact. */
 export function upgradeFixedTemplate(s: StudioState): StudioState {
   const defaults = backLabelDesign();
   const byName = new Map(defaults.layers.map((l) => [l.name, l]));
+  const taste = byName.get("Tat profili");
   const fix = (design: ProductState["design"]): ProductState["design"] => {
     if (!design.layers.some((l) => l.type === "image" && l.name === "Arka etiket şablonu")) return design;
-    return { ...design, layers: design.layers.map((l) => {
+    let tasteInserted = false;
+    const layers = design.layers.flatMap((l): ProductState["design"]["layers"] => {
+      if (l.name.startsWith("Tat · ")) {
+        if (tasteInserted || taste?.type !== "text") return [];
+        tasteInserted = true;
+        return [{ ...structuredClone(taste), id: l.id }];
+      }
+      if (l.name === "Alt başlık" || (l.type === "image" && l.name === "Bayrak" && l.src === "flag:auto")) return [{ ...l, visible: false }];
       const target = byName.get(l.name);
-      if (l.type === "image" && l.name === "Arka etiket şablonu" && target?.type === "image") return { ...l, src: target.src };
-      if (!target || target.type !== l.type) return l;
-      return { ...l, x: target.x, y: target.y, w: target.w, h: target.h };
-    }) };
+      if (!target || target.type !== l.type) return [l];
+      if (l.type === "image" && target.type === "image") {
+        return [{ ...l, src: target.src, x: target.x, y: target.y, w: target.w, h: target.h, fit: target.fit, locked: target.locked }];
+      }
+      if (l.type === "text" && target.type === "text") {
+        const { id: _id, name: _name, text: _text, ...style } = target;
+        return [{ ...l, ...style, text: l.text }];
+      }
+      return [l];
+    });
+    return { ...design, aspect: defaults.aspect, layers };
   };
   return {
     ...s,

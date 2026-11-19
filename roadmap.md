@@ -1,3 +1,8 @@
+# Yeni sabit şablon ve ürün içerikleri
+- [x] Yüklenen şablonu ortak arka etiket yap ve alanları yeni görsele hizala.
+- [x] 18 ürünün Excel bilgilerini ve seviyelerini koruyarak kayıtlı etiketleri bir kez yükselt.
+- [x] Önizleme, PDF çıktısı, kayıt geçişi ve testleri doğrula.
+
 # Toplu etiket baskısı
 - [x] Sıralı ürün seçimini mevcut kayıtları koruyarak ekle.
 - [x] Sayfalara sığan ortak önizleme, çok sayfalı PDF ve yazdırma ekle.
