@@ -12,7 +12,7 @@ describe("Order print safety",()=>{
   it("manual approval cannot bypass an unreadable barcode",()=>{expect(barcodeMatches({decoded:"",printed:"12345",manual:true})).toBe(false);});
   it("blocks missing order numbers and duplicates",()=>{
     const fields=extractFields([]);const barcode={decoded:"00123",printed:"00123",manual:false};
-    expect(exportIssues([{id:"a",fields,barcode}])[0].message).toBe("Sipariş numarası eksik");
+    expect(exportIssues([{id:"a",fields,barcode}])[0]!.message).toBe("Sipariş numarası eksik");
     expect(exportIssues(["a","b"].map(id=>({id,fields:{...fields,orderNumber:"42"},barcode})))).toHaveLength(2);
   });
   it("does not invent missing data and retains all product lines",()=>{const fields=extractFields(["Sipariş No: 00123","Alıcı: Ayşe Yılmaz","Ürün: Kahve 250 g","Adet: 2","Varyasyon: Çekirdek"]);expect(fields.orderNumber).toBe("00123");expect(fields.recipient).toBe("Ayşe Yılmaz");expect(fields.address).toBe("");expect(fields.products).toBe("Ürün: Kahve 250 g\nAdet: 2\nVaryasyon: Çekirdek");});

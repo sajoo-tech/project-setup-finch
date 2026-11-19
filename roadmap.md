@@ -13,7 +13,8 @@
 - [x] Testleri ve telefon görünümünü doğrula.
 
 # Sipariş PDF baskısı
-- [ ] Ayrı sipariş bölümü, çoklu PDF yükleme ve metin/barkod algılama ekle.
-- [ ] Sipariş kontrolü, düzenleme, sıralama ve 4/8 eşit A4 alanı ekle.
-- [ ] Orijinal barkodu koruyan PDF ve kaynak/çıktı doğrulama raporu ekle.
-- [ ] Kuralları test et; yüklemeden indirmeye ve mobil görünümü doğrula.
+- [x] Ayrı sipariş bölümü, çoklu PDF yükleme ve metin/barkod algılama ekle.
+- [x] Sipariş kontrolü, düzenleme, sıralama ve 4/8 eşit A4 alanı ekle.
+- [x] Orijinal barkodu koruyan PDF ve kaynak/çıktı doğrulama raporu ekle.
+- [x] Kuralları test et; yüklemeden indirmeye ve mobil görünümü doğrula.
+  (A4 baskı aracında birleştirildi.)

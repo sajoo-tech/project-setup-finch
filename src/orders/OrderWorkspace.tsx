@@ -38,7 +38,7 @@ export default function OrderWorkspace() {
     } finally { setBusy(""); }
   };
   const drop = useDropzone({ accept: { "application/pdf": [".pdf"] }, multiple: true, disabled: !!busy, onDropAccepted: ingest, onDropRejected: () => toast.error("Yalnızca PDF dosyaları yüklenebilir.") });
-  const move = (i: number, d: number) => setF(a => { const j = i + d; if (j < 0 || j >= a.length) return a; const b = [...a]; [b[i], b[j]] = [b[j], b[i]]; return b; });
+  const move = (i: number, d: number) => setF(a => { const j = i + d; if (j < 0 || j >= a.length) return a; const b = [...a]; [b[i], b[j]] = [b[j]!, b[i]!]; return b; });
   const prepare = async () => {
     setBusy("Baskı dosyası hazırlanıyor…"); setResult(undefined);
     try {
@@ -99,7 +99,7 @@ export default function OrderWorkspace() {
         <div className="space-y-3 rounded-md border border-border bg-card p-4">
           <div className="grid grid-cols-2 gap-3">
             <div><Label htmlFor="layout">Sayfa başına</Label>
-              <select id="layout" className={selectCls} value={`${c.cols},${c.rows}`} onChange={e => { const [cols, rows] = e.target.value.split(",").map(Number); set({ cols, rows }); }}>
+              <select id="layout" className={selectCls} value={`${c.cols},${c.rows}`} onChange={e => { const [cols, rows] = e.target.value.split(",").map(Number); set({ cols: cols ?? 1, rows: rows ?? 1 }); }}>
                 {layouts.map(l => <option key={l.label} value={`${l.cols},${l.rows}`}>{l.label}</option>)}
               </select></div>
             <div><Label htmlFor="ori">A4 yönü</Label>
@@ -109,7 +109,7 @@ export default function OrderWorkspace() {
           </div>
           {([["autoRotate", "Sığması için otomatik döndür"], ["frame", "Her PDF’e çerçeve çiz"], ["marks", "Köşe kesim işaretleri"], ["cut", "Sayfa ortasına kesim çizgileri"]] as const).map(([k, l]) =>
             <label key={k} className="flex items-center gap-2 text-sm"><Checkbox checked={c[k]} onCheckedChange={v => set({ [k]: v === true })} />{l}</label>)}
-          <div><Label>Çizgi koyuluğu: %{c.darkness}</Label><Slider className="mt-2" min={0} max={100} step={5} value={[c.darkness]} onValueChange={([v]) => set({ darkness: v })} /></div>
+          <div><Label>Çizgi koyuluğu: %{c.darkness}</Label><Slider className="mt-2" min={0} max={100} step={5} value={[c.darkness]} onValueChange={([v]) => set({ darkness: v ?? 25 })} /></div>
           {gridError && <p className="text-sm text-destructive">{gridError}</p>}
         </div>
       </section>

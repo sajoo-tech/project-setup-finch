@@ -5,7 +5,7 @@ describe("A4 placement", () => {
     const g = placementCells(defaultPlacement);
     expect(g.cells).toHaveLength(4);
     expect(g.cells[0]).toEqual({ x: 8, y: 8, w: 94, h: 137.5 });
-    expect(g.cells[3].x + g.cells[3].w).toBeCloseTo(202);
+    expect(g.cells[3]!.x + g.cells[3]!.w).toBeCloseTo(202);
   });
   it("swaps to 297×210 when landscape", () => { expect(placementCells({ ...defaultPlacement, landscape: true }).width).toBe(297); });
   it("rejects margins that leave no room", () => { expect(() => placementCells({ ...defaultPlacement, margin: 120 })).toThrow(); });
