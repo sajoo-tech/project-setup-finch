@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { Design, EditTarget, MediaItem, PrintSettings, ProductState, StudioState, Template } from "./types";
-import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, type ProductPatch } from "./lib/productState";
+import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, upgradeMissingInformation, type ProductPatch } from "./lib/productState";
 import { BACK_TEMPLATE_URL, BASE_PRODUCTS } from "./data/products";
 import { addMediaFile, dataUrlToBlob, deleteMedia, isAccepted, listMedia, renameMedia } from "./lib/media";
 import type { MediaUrls } from "./lib/images";
@@ -172,6 +172,15 @@ function upgradeInformation(s: StudioState): StudioState {
   return next;
 }
 
+const MISSING_INFORMATION_UPGRADE_KEY = "forcoffee.upgrade.missing-information.2026-11-19.v1";
+function upgradeMissing(s: StudioState): StudioState {
+  if (localStorage.getItem(MISSING_INFORMATION_UPGRADE_KEY)) return s;
+  const next = upgradeMissingInformation(s);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(MISSING_INFORMATION_UPGRADE_KEY, "1");
+  return next;
+}
+
 export function StudioProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<StudioState>(initialState);
   const [ready, setReady] = useState(false);
@@ -193,7 +202,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       try {
         const raw = localStorage.getItem(KEY);
         s = raw ? mergeSaved(JSON.parse(raw)) : await migrateLegacy(initialState());
-        s = upgradeInformation(upgradeLevelMarks(upgradeFixed(upgradeBatch(upgradeTaste(upgradeNameTypography(upgradeSheet(upgradeV4(upgradeV3(s)))))))));
+        s = upgradeMissing(upgradeInformation(upgradeLevelMarks(upgradeFixed(upgradeBatch(upgradeTaste(upgradeNameTypography(upgradeSheet(upgradeV4(upgradeV3(s))))))))));
       } catch {
         s = initialState();
       }

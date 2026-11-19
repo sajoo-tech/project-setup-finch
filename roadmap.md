@@ -2,6 +2,8 @@
 - [x] Yüklenen şablonu ortak arka etiket yap ve alanları yeni görsele hizala.
 - [x] 18 ürünün Excel bilgilerini ve seviyelerini koruyarak kayıtlı etiketleri bir kez yükselt.
 - [x] Önizleme, PDF çıktısı, kayıt geçişi ve testleri doğrula.
+- [x] Belirsiz yedi içerik alanını genel harman açıklamalarıyla tamamla; üretim kodlarını uydurma.
+- [x] 18 ürünü iki ekran ve iki temada, çok satırlı alanlarla ve telefon PDF’siyle denetle.
 
 # Toplu etiket baskısı
 - [x] Sıralı ürün seçimini mevcut kayıtları koruyarak ekle.

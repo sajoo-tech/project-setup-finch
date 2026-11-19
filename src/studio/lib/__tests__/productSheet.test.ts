@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import sheet from "../../data/productSheet.json";
-import { initialState, upgradeProductSheet, upgradeLabelInformation, applyProductPatch, mergeSaved } from "../productState";
+import { initialState, upgradeProductSheet, upgradeLabelInformation, upgradeMissingInformation, applyProductPatch, mergeSaved } from "../productState";
 import { resolveText, tokenData } from "../tokens";
 
 describe("uploaded product sheet", () => {
@@ -23,7 +23,7 @@ describe("uploaded product sheet", () => {
     const s = initialState();
     expect(s.products["colombia-supremo"]?.info.altitude).toBe("1.400–1.900 m");
     expect(s.products["sumatra-blue-batak"]?.info.process).toBe("Wet-hulled (Giling Basah)");
-    expect(s.products["special-filter-blend"]?.info.altitude).toBe("Belirtilmemiş");
+    expect(s.products["special-filter-blend"]?.info.altitude).toBe("Bileşenlere göre değişir");
     expect(s.products["colombia-supremo"]?.lot).toBe("FC-LT-K7Q4M9");
     expect(s.products["colombia-supremo"]?.cert).toBe("FC-CR-8M2QX7");
   });
@@ -65,5 +65,20 @@ describe("uploaded product sheet", () => {
     expect(next.print).toBe(s.print);
     expect(next.products["honduras"]?.info.region).toBe("Marcala (La Paz)");
     expect(next.products["kolombiya-huila"]?.info.variety).toBe("Caturra, Castillo");
+  });
+  it("completes only legacy unspecified blend fields and never invents tracking codes", () => {
+    const s = initialState();
+    const filter = s.products["special-filter-blend"]!;
+    filter.info = { ...filter.info, name: "Özel Filtrem", origin: "Belirtilmemiş (harman)", region: "Belirtilmemiş", altitude: "Belirtilmemiş", process: "Belirtilmemiş" };
+    const decaf = s.products["decaf-kafeinsiz-turk-kahvesi"]!;
+    decaf.info = { ...decaf.info, origin: "Belirtilmemiş", region: "Belirtilmemiş", altitude: "Belirtilmemiş" };
+    s.products["colombia-supremo"]!.info.origin = "Benim menşeim";
+    const next = upgradeMissingInformation(s);
+    expect(next.products["special-filter-blend"]?.info).toMatchObject({ name: "Özel Filtrem", origin: "Çoklu menşe (harman)", region: "Farklı üretim bölgeleri", altitude: "Bileşenlere göre değişir", process: "Bileşenlere göre değişir" });
+    expect(next.products["decaf-kafeinsiz-turk-kahvesi"]?.info).toMatchObject({ origin: "Çoklu menşe", region: "Farklı üretim bölgeleri", altitude: "Bileşenlere göre değişir" });
+    expect(next.products["colombia-supremo"]?.info.origin).toBe("Benim menşeim");
+    expect(next.products["special-filter-blend"]?.design).toBe(filter.design);
+    expect([next.products["honduras"]?.lot, next.products["honduras"]?.cert, next.products["kolombiya-huila"]?.lot, next.products["kolombiya-huila"]?.cert]).toEqual(["", "", "", ""]);
+    for (const p of Object.values(initialState().products)) expect(Object.values(p.info).some((v) => v.startsWith("Belirtilmemiş"))).toBe(false);
   });
 });

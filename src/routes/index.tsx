@@ -307,11 +307,18 @@ function Studio() {
             <>
               <div className={`${card} space-y-2`}>
                 <h3 className="font-display font-semibold">{product.info.name}</h3>
-                {(["name", "subtitle", "category", "code", "origin", "region", "altitude", "variety", "process", "roastLevel", "body", "acidity", "aroma", "balance", "finish", "notes", "weight"] as const).map((k) => (
-                  <label key={k} className={lbl}>{TOKENS.find((x) => x.key === k)?.label ?? k}
-                    <input className={inp} value={product.info[k] ?? ""} placeholder={k === "subtitle" ? `Otomatik: ${autoSubtitle(product.info)}` : undefined} onChange={(e) => s.updateProduct(product.info.slug, { info: { [k]: e.target.value } })} />
-                  </label>
-                ))}
+                {(["name", "subtitle", "category", "code", "origin", "region", "altitude", "variety", "process", "roastLevel", "body", "acidity", "aroma", "balance", "finish", "notes", "weight"] as const).map((k) => {
+                  const multiline = k === "aroma" || k === "notes";
+                  return (
+                    <label key={k} className={lbl}>{TOKENS.find((x) => x.key === k)?.label ?? k}
+                      {multiline ? (
+                        <textarea className={inp} rows={k === "notes" ? 4 : 2} value={product.info[k] ?? ""} onChange={(e) => s.updateProduct(product.info.slug, { info: { [k]: e.target.value } })} />
+                      ) : (
+                        <input className={inp} value={product.info[k] ?? ""} placeholder={k === "subtitle" ? `Otomatik: ${autoSubtitle(product.info)}` : undefined} onChange={(e) => s.updateProduct(product.info.slug, { info: { [k]: e.target.value } })} />
+                      )}
+                    </label>
+                  );
+                })}
                 <label className={lbl}>Bayrak
                   <select className={inp} value={product.info.flag} onChange={(e) => s.updateProduct(product.info.slug, { info: { flag: e.target.value } })}>
                     <option value="">Bayrak yok</option>{Object.entries(FLAGS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}

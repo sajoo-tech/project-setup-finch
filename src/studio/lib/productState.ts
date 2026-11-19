@@ -134,6 +134,20 @@ export function upgradeLabelInformation(s: StudioState): StudioState {
   return { ...s, products };
 }
 
+/** Fill only legacy "Belirtilmemiş" fields; later user edits and all artwork stay untouched. */
+export function upgradeMissingInformation(s: StudioState): StudioState {
+  const products = Object.fromEntries(Object.entries(s.products).map(([slug, p]) => {
+    const row = productSheet[slug as keyof typeof productSheet];
+    if (!row) return [slug, p];
+    const info = { ...p.info };
+    for (const key of ["origin", "region", "altitude", "process"] as const) {
+      if (info[key].startsWith("Belirtilmemiş")) info[key] = row[key];
+    }
+    return [slug, { ...p, info }];
+  }));
+  return { ...s, products };
+}
+
 /** Taste-value typography + new blank back template; keeps x/width, re-centres height, touches nothing else. */
 export function upgradeTasteValues(s: StudioState, templateUrl: string): StudioState {
   const fix = (design: ProductState["design"]): ProductState["design"] => ({
