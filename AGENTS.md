@@ -7,24 +7,16 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
-
-## What Lovable manages
-
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
-
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `add_connector` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Label studio state lives in the browser (localStorage + IndexedDB for images) under `src/studio`; there is no backend, so every saved-data shape change needs a one-time upgrade step in `store.tsx` to keep users' existing labels.
+- Label text comes from `{token}` placeholders resolved from product info (`lib/tokens.ts`); add new editable product fields as tokens rather than hardcoded layer text so they stay editable per product.
+- Keep imported workbook characteristics in `src/studio/data/productSheet.json` and apply revisions through a one-time store upgrade so existing users receive them without losing designs or subsequent edits.
+- Share product-name typography through the design defaults and a one-time saved-design upgrade; preserve all non-name layers and saved geometry so existing artwork is not reset.
+- Keep ordered batch selection in print settings and paginate through `lib/printPages.ts` for preview, PDF and native print so all outputs share complete, row-major label placement.
+- Fixed back-template replacements update the shared asset and reposition only recognized template fields through a one-time upgrade, preserving product data and custom artwork.
+- Use workbook level scores when available, otherwise save randomized scores once; render dynamic marks from saved product levels so editor and exports match.
+- Map four workbook taste notes to aroma (first two), balance (third) and finish (fourth), retaining the complete notes field so fixed-template slots show the source without altering artwork.
+- Keep order PDF processing browser-only and session-only under `src/orders`, separate from studio state, so uploaded personal delivery data never persists or changes coffee designs.
+- Embed source PDF barcode clips with pdf-lib using uniform scaling; require source decoded/printed equality and decode the saved output again before enabling downloads, so neither regenerated nor unverified barcodes are exported.

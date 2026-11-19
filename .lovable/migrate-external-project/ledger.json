@@ -1,0 +1,54 @@
+{
+  "source": "a4-baski-pwa_1.zip",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "HTML and inline pdf-lib A4 tool",
+      "outcome": "Port source placement algorithm and controls to existing React /orders",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "schema / records / auth / authorization / secrets / external providers",
+      "source": "Source has no database, users, credentials or network services",
+      "outcome": "Not applicable; retain device-only processing",
+      "status": "not_applicable",
+      "next_action": "None"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "Source keeps PDFs in memory",
+      "outcome": "Keep uploads session-only",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "public endpoints / callbacks / webhooks / schedules",
+      "source": "None detected",
+      "outcome": "Not applicable",
+      "status": "not_applicable",
+      "next_action": "None"
+    },
+    {
+      "capability": "installability / offline",
+      "source": "Source manifest and unsafe cache worker; target already has guarded PWA",
+      "outcome": "Retain target home-screen and guarded offline support; do not import source worker",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "cutover",
+      "source": "Existing /orders navigation",
+      "outcome": "Replace incomplete order workspace; keep label studio untouched",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "verification",
+      "source": "Source has no tests",
+      "outcome": "Add placement and barcode safety tests plus real PDF browser flow",
+      "status": "verified",
+      "next_action": "None"
+    }
+  ]
+}

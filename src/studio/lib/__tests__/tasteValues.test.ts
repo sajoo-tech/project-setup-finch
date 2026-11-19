@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { initialState, upgradeTasteValues } from "../productState";
+import { backLabelDesign } from "../design";
+
+const taste = ["{body}", "{acidity}", "{aroma}", "{balance}", "{finish}"];
+
+describe("tat profili değerleri", () => {
+  it("new labels use bold, darker, larger taste values", () => {
+    const ls = backLabelDesign().layers.filter((l) => l.type === "text" && taste.includes(l.text));
+    expect(ls).toHaveLength(5);
+    for (const l of ls) if (l.type === "text") {
+      expect(l.weight).toBe("700");
+      expect(l.color).toBe("#17233B");
+      expect(l.fontSize).toBeCloseTo(0.019);
+    }
+  });
+  it("upgrade changes only taste values and the template image", () => {
+    const s = initialState();
+    const slug = s.order[0]!;
+    const before = s.products[slug]!.design.layers.map((l) =>
+      l.type === "text" && taste.includes(l.text) ? { ...l, fontSize: 0.0155, weight: "400" as const, color: "#3b2a1a", h: 0.035 } : l.type === "image" && l.name === "Arka etiket şablonu" ? { ...l, src: "/x/tpl.png" } : l);
+    s.products[slug]!.design = { ...s.products[slug]!.design, layers: before };
+    const after = upgradeTasteValues(s, "/new.png").products[slug]!.design.layers;
+    after.forEach((l, i) => {
+      const b = before[i]!;
+      if (l.type === "text" && taste.includes(l.text)) {
+        expect(l.color).toBe("#17233B");
+        expect(l.y + l.h / 2).toBeCloseTo(b.y + b.h / 2);
+        expect(l.x).toBe(b.x);
+      } else if (l.type === "image" && l.name === "Arka etiket şablonu") expect(l.src).toBe("/new.png");
+      else expect(l).toEqual(b);
+    });
+  });
+});

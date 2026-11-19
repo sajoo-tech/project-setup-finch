@@ -1,0 +1,19 @@
+# Toplu etiket baskısı
+- [x] Sıralı ürün seçimini mevcut kayıtları koruyarak ekle.
+- [x] Sayfalara sığan ortak önizleme, çok sayfalı PDF ve yazdırma ekle.
+- [x] Sayfa sınırları, ürün sırası ve gerçek PDF indirmesini doğrula.
+
+# Güncel ürün bilgileri
+- [x] Yeni Excel’deki 18 ürünü hazır şablona aktar; kayıtlı tasarımları koru.
+- [x] Bilgileri, seviye işaretlerini ve kayıtların yeniden açılmasını doğrula.
+
+# ZIP sipariş baskı aracı
+- [x] ZIP’teki A4 yerleşim ve kaynak bölme özelliklerini ikinci ekrana kur.
+- [x] Kaynak PDF’leri koru, barkod doğrulamasını ve indirmeyi kontrol et.
+- [x] Testleri ve telefon görünümünü doğrula.
+
+# Sipariş PDF baskısı
+- [ ] Ayrı sipariş bölümü, çoklu PDF yükleme ve metin/barkod algılama ekle.
+- [ ] Sipariş kontrolü, düzenleme, sıralama ve 4/8 eşit A4 alanı ekle.
+- [ ] Orijinal barkodu koruyan PDF ve kaynak/çıktı doğrulama raporu ekle.
+- [ ] Kuralları test et; yüklemeden indirmeye ve mobil görünümü doğrula.
