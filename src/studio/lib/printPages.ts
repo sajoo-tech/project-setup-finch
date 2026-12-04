@@ -12,7 +12,12 @@ export function sheetPages(state: StudioState) {
     return product ? { design: product.design, product } : null;
   };
   if (state.print.mode !== "batch") {
-    const slots = layout.cells.map((_, i) => toSlot(state.print.mode === "same" ? state.print.main : (state.print.slots[i] ?? state.print.main)));
+    // "each": an empty string marks a slot the user cleared, so it prints blank.
+    const slots = layout.cells.map((_, i) => {
+      if (state.print.mode === "same") return toSlot(state.print.main);
+      const v = state.print.slots[i];
+      return v === "" ? null : toSlot(v ?? state.print.main);
+    });
     return { layout, pages: [slots] };
   }
   const selected = [...new Set(state.print.batch)].filter((slug) => !!state.products[slug]);

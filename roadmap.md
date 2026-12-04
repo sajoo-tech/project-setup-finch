@@ -1,3 +1,8 @@
+# Son ZIP sürümü ve dengeli menşei alanı
+- [ ] Son sürümün 19 ürününü, görsellerini ve baskı düzenleme özelliklerini aktar.
+- [ ] Menşei alanını eşit aralıklı, büyük ve taşmayan yazılarla düzenle; kayıtlı özel tasarımları koru.
+- [ ] Telefon, bilgisayar, kayıt geçişi, PDF ve testleri doğrula.
+
 # Yeni sabit şablon ve ürün içerikleri
 - [x] Yüklenen şablonu ortak arka etiket yap ve alanları yeni görsele hizala.
 - [x] 18 ürünün Excel bilgilerini ve seviyelerini koruyarak kayıtlı etiketleri bir kez yükselt.

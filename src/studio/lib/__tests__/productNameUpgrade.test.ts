@@ -12,7 +12,7 @@ describe("product name upgrade preserves existing labels", () => {
     product.lot = "Kendi partim";
     const before = structuredClone(state);
     const next = upgradeProductNames(state);
-    expect(Object.keys(next.products)).toHaveLength(18);
+    expect(Object.keys(next.products)).toHaveLength(19);
     for (const slug of state.order) {
       const oldProduct = before.products[slug];
       const newProduct = next.products[slug];

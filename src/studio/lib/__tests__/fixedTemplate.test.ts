@@ -46,9 +46,9 @@ describe("fixed template replacement", () => {
     const next = upgradeFixedTemplate(state);
     const design = next.products["colombia-supremo"]!.design;
     expect(design.aspect).toBe(BACK_TEMPLATE_ASPECT);
-    expect(design.layers.filter((l) => l.name === "Tat profili")).toHaveLength(1);
+    expect(design.layers.filter((l) => l.name.startsWith("Tat profili "))).toHaveLength(4);
     expect(design.layers.some((l) => l.name.startsWith("Tat · "))).toBe(false);
-    expect(design.layers.find((l) => l.name === "Tat profili")).toMatchObject({ text: "{notes}", x: 0.045, y: 0.351 });
+    expect(design.layers.find((l) => l.name === "Tat profili 1")).toMatchObject({ text: "{taste1}", align: "left" });
     expect(design.layers.find((l) => l.name === "Alt başlık")?.visible).toBe(false);
     expect(design.layers.find((l) => l.name === "Bayrak")?.visible).toBe(false);
     expect(next.products["colombia-supremo"]?.info.notes.split("\n")).toHaveLength(4);

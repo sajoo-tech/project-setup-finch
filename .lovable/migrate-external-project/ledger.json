@@ -1,12 +1,12 @@
 {
-  "source": "a4-baski-pwa_1.zip",
+  "source": "sonpasaport-main.zip",
   "capabilities": [
     {
       "capability": "code",
-      "source": "HTML and inline pdf-lib A4 tool",
-      "outcome": "Port source placement algorithm and controls to existing React /orders",
-      "status": "verified",
-      "next_action": "None"
+      "source": "Updated TanStack label studio and existing A4 PDF tool",
+      "outcome": "Merge latest studio features while preserving target runtime and improve balanced origin typography",
+      "status": "pending",
+      "next_action": "Inspect changes, merge source and verify labels, saved upgrades and exports"
     },
     {
       "capability": "schema / records / auth / authorization / secrets / external providers",

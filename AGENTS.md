@@ -20,3 +20,4 @@
 - Map four workbook taste notes to aroma (first two), balance (third) and finish (fourth), retaining the complete notes field so fixed-template slots show the source without altering artwork.
 - Keep order PDF processing browser-only and session-only under `src/orders`, separate from studio state, so uploaded personal delivery data never persists or changes coffee designs.
 - Embed source PDF barcode clips with pdf-lib using uniform scaling; require source decoded/printed equality and decode the saved output again before enabling downloads, so neither regenerated nor unverified barcodes are exported.
+- Fixed origin panels use full-width value rows with separate captions and shared bounded text fitting; migrate only recognized fields so long source values remain complete without deleting custom artwork.

@@ -15,7 +15,12 @@ describe("uploaded product sheet", () => {
     expect(resolveText("{body}|{aroma}|{altitude}|{lot}|{cert}", tokenData(p))).toBe(`${row.body}|${row.aroma}|${row.altitude}|${lot}|${cert}`);
   });
   it("keeps all 18 source dates and grind selections blank", () => {
-    const products = Object.values(initialState().products);
+    const state = initialState();
+    const products = Object.keys(sheet).filter((slug) => slug !== "espresso-african-gold").map((slug) => {
+      const product = state.products[slug];
+      if (!product) throw new Error(slug);
+      return product;
+    });
     expect(products).toHaveLength(18);
     for (const p of products) expect([p.roast, p.tett, p.grinds]).toEqual(["", "", []]);
   });

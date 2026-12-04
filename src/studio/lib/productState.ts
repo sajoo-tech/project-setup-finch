@@ -1,9 +1,14 @@
 import type { PrintSettings, ProductInfo, ProductState, StudioState, Template } from "../types";
 import { addMonths, todayIso } from "./dates";
-import { backLabelDesign, BUILTIN_TEMPLATES, cloneDesign, levelLayers, PRODUCT_NAME_STYLE, TASTE_VALUE_STYLE, TASTE_VALUE_TOKENS, tasteValueHeight } from "./design";
+import { originCaptionLayers, originInfoLayers, tasteProfileLayers, backLabelDesign, BUILTIN_TEMPLATES, DATE_FIELD_FONT_SIZE, cloneDesign, levelLayers, PRODUCT_NAME_STYLE, TASTE_VALUE_STYLE, TASTE_VALUE_TOKENS, tasteValueHeight } from "./design";
 import { randomLevels } from "./levels";
-import { BASE_PRODUCTS } from "../data/products";
+import { BACK_TEMPLATE_URL, BASE_PRODUCTS } from "../data/products";
 import productSheet from "../data/productSheet.json";
+import { tasteLines } from "./tokens";
+
+const AFRICAN_GOLD_SLUG = "espresso-african-gold";
+// User-provided production dates; lot and certificate in the sheet are example references.
+const AFRICAN_GOLD_DATES = { roast: "2026-12-03", tett: "2027-12-03" };
 
 export type ProductPatch = Partial<Omit<ProductState, "info">> & { info?: Partial<ProductInfo> };
 
@@ -20,20 +25,20 @@ export function applyProductPatch(p: ProductState, patch: ProductPatch): Product
 
 export function newProductState(info: ProductInfo, shelfLife: number | null = 12): ProductState {
   const row = productSheet[info.slug as keyof typeof productSheet];
-  const roast = row ? "" : todayIso();
+  const roast = info.slug === AFRICAN_GOLD_SLUG ? AFRICAN_GOLD_DATES.roast : row ? "" : todayIso();
   return {
     info,
     levels: row ? { ...row.levels, roast: row.levels.roast === 4 ? 4 : 3 } : randomLevels(),
     frontOverride: "",
     roast,
-    tett: addMonths(roast, shelfLife),
-    tettManual: false,
+    tett: info.slug === AFRICAN_GOLD_SLUG ? AFRICAN_GOLD_DATES.tett : addMonths(roast, shelfLife),
+    tettManual: info.slug === AFRICAN_GOLD_SLUG,
     shelfLifeMonths: shelfLife,
     lot: row?.lot ?? "",
     cert: row?.cert ?? "",
     grinds: [],
     templateId: "tpl-back",
-    design: cloneDesign((BUILTIN_TEMPLATES[0] ?? { make: () => ({ aspect: 1, layers: [] }) }).make()),
+    design: cloneDesign(backLabelDesign(BACK_TEMPLATE_URL)),
     updatedAt: Date.now(),
   };
 }
@@ -211,6 +216,11 @@ export function upgradeFixedTemplate(s: StudioState): StudioState {
       }
       return [l];
     });
+    const kind = byName.get("Ürün türü");
+    if (kind && !layers.some((l) => l.name === "Ürün türü")) {
+      const at = layers.findIndex((l) => l.name === "Ürün adı");
+      layers.splice(at + 1, 0, structuredClone(kind));
+    }
     return { ...design, aspect: defaults.aspect, layers };
   };
   return {
@@ -234,5 +244,152 @@ export function upgradeLevels(s: StudioState): StudioState {
   return { ...s,
     products: Object.fromEntries(Object.entries(s.products).map(([slug, p]) => [slug, { ...p, levels: p.levels ?? randomLevels(), design: fix(p.design) }])),
     templates: s.templates.map((t) => ({ ...t, design: fix(t.design) })),
+  };
+}
+
+/** One-time: roast date, T.E.T.T., lot and certificate fields to the shared print size. */
+export function upgradeDateFieldSize(s: StudioState): StudioState {
+  const roles = new Set(["roast", "tett", "lot", "cert"]);
+  const fix = (design: ProductState["design"]): ProductState["design"] => ({ ...design,
+    layers: design.layers.map((l) => (l.type === "text" && l.role && roles.has(l.role) ? { ...l, fontSize: DATE_FIELD_FONT_SIZE } : l)),
+  });
+  return { ...s,
+    products: Object.fromEntries(Object.entries(s.products).map(([slug, p]) => [slug, { ...p, design: fix(p.design) }])),
+    templates: s.templates.map((t) => ({ ...t, design: fix(t.design) })),
+  };
+}
+
+/** One-time: point saved fixed-template layers at the current shared back-template asset. */
+export function upgradeBackTemplateSrc(s: StudioState, url: string): StudioState {
+  const fix = (design: ProductState["design"]): ProductState["design"] => ({ ...design,
+    layers: design.layers.map((l) => (l.type === "image" && l.name === "Arka etiket şablonu" ? { ...l, src: url } : l)),
+  });
+  return { ...s,
+    products: Object.fromEntries(Object.entries(s.products).map(([slug, p]) => [slug, { ...p, design: fix(p.design) }])),
+    templates: s.templates.map((t) => ({ ...t, design: fix(t.design) })),
+  };
+}
+
+/** One-time: replace all removed fixed back-template variants with the single fixed template, preserving fields and custom layers. */
+export function upgradeSingleFixedTemplate(s: StudioState, templateUrl = BACK_TEMPLATE_URL): StudioState {
+  const products = Object.fromEntries(Object.entries(s.products).map(([slug, p]) => {
+    const hasFixedBack = p.design.layers.some((l) => l.type === "image" && l.name === "Arka etiket şablonu");
+    const design = hasFixedBack ? {
+      ...p.design,
+      layers: p.design.layers.map((l) => l.type === "image" && l.name === "Arka etiket şablonu" ? { ...l, src: templateUrl } : l),
+    } : p.design;
+    const templateId = hasFixedBack || p.templateId.startsWith("tpl-back-") ? "tpl-back" : p.templateId;
+    return [slug, { ...p, templateId, design }];
+  }));
+  const templates = s.templates
+    .filter((template) => !template.builtIn || template.id === "tpl-back" || template.id === "tpl-front")
+    .map((template) => {
+      if (template.id !== "tpl-back") return template;
+      return {
+        ...template,
+        name: "Arka Etiket — Sabit Şablon",
+        design: {
+          ...template.design,
+          layers: template.design.layers.map((layer) =>
+            layer.type === "image" && layer.name === "Arka etiket şablonu" ? { ...layer, src: templateUrl } : layer,
+          ),
+        },
+      };
+    });
+  const target = s.target.kind === "template" && !templates.some((t) => t.id === s.target.id)
+    ? { kind: "template" as const, id: "tpl-back" }
+    : s.target;
+  return { ...s, products, templates, target };
+}
+
+/** One-time: replace the single "{notes}" taste block on the fixed template with four left-aligned lines. */
+export function upgradeTasteLines(s: StudioState): StudioState {
+  const fix = (design: ProductState["design"]): ProductState["design"] => {
+    if (!design.layers.some((l) => l.type === "image" && l.name === "Arka etiket şablonu")) return design;
+    if (design.layers.some((l) => l.type === "text" && l.text === "{taste1}")) return design;
+    const i = design.layers.findIndex((l) => l.type === "text" && l.text === "{notes}");
+    const layers = design.layers.filter((l) => !(l.type === "text" && l.text === "{notes}"));
+    layers.splice(i < 0 ? layers.length : i, 0, ...tasteProfileLayers());
+    return { ...design, layers };
+  };
+  return { ...s,
+    products: Object.fromEntries(Object.entries(s.products).map(([slug, p]) => [slug, { ...p, design: fix(p.design) }])),
+    templates: s.templates.map((t) => ({ ...t, design: fix(t.design) })),
+  };
+}
+
+/** One-time repair: the taste box holds exactly the four left-aligned line layers; stray older text layers there are removed. */
+export function repairTasteBox(s: StudioState): StudioState {
+  const lines = tasteProfileLayers();
+  const recognized = (l: { name: string; text: string }) => /^\{taste[1-4]\}$/.test(l.text) || l.name.startsWith("Tat · ") || l.name === "Tat profili" || l.text === "{aroma}{balance}{finish}";
+  const fix = (design: ProductState["design"]): ProductState["design"] => {
+    if (!design.layers.some((l) => l.type === "image" && l.name === "Arka etiket şablonu")) return design;
+    const at = design.layers.findIndex((l) => l.type === "text" && recognized(l));
+    const kept = design.layers.filter((l) => !(l.type === "text" && recognized(l)));
+    kept.splice(at < 0 ? kept.length : Math.min(at, kept.length), 0, ...lines);
+    return { ...design, layers: kept };
+  };
+  const cleanInfo = (info: ProductState["info"]): ProductState["info"] => {
+    const next = { ...info };
+    return next;
+  };
+  return { ...s,
+    products: Object.fromEntries(Object.entries(s.products).map(([slug, p]) => [slug, { ...p, info: cleanInfo(p.info), design: fix(p.design) }])),
+    templates: s.templates.map((t) => ({ ...t, design: fix(t.design) })),
+  };
+}
+
+/** One-time upgrade: refreshes default front-label artwork URLs without touching user overrides or designs. */
+export function upgradeProductFrontImages(s: StudioState): StudioState {
+  const fronts = new Map(BASE_PRODUCTS.filter((p) => p.front).map((p) => [p.slug, p.front]));
+  const products = Object.fromEntries(
+    Object.entries(s.products).map(([slug, p]) => {
+      const front = fronts.get(slug);
+      return front && p.info.front !== front ? [slug, { ...p, info: { ...p.info, front } }] : [slug, p];
+    }),
+  );
+  return { ...s, products };
+}
+
+/** Apply this product revision once, preserving all artwork, other products and print settings. */
+export function upgradeAfricanGold(s: StudioState): StudioState {
+  const product = s.products[AFRICAN_GOLD_SLUG];
+  if (!product) return s;
+  const { lot, cert, levels, ...info } = productSheet[AFRICAN_GOLD_SLUG];
+  const [taste1 = "", taste2 = "", taste3 = "", taste4 = ""] = tasteLines(info);
+  const updated: ProductState = {
+    ...product,
+    info: { ...product.info, ...info, taste1, taste2, taste3, taste4 },
+    levels: { body: levels.body, acidity: levels.acidity, roast: 4 },
+    ...AFRICAN_GOLD_DATES,
+    tettManual: true,
+    shelfLifeMonths: 12,
+    lot,
+    cert,
+    grinds: [],
+    updatedAt: Date.now(),
+  };
+  return { ...s, products: { ...s.products, [AFRICAN_GOLD_SLUG]: updated } };
+}
+
+/** Upgrade only recognized origin fields on fixed back labels; never overwrite product data or custom artwork. */
+export function upgradeOriginReadability(s: StudioState): StudioState {
+  const defaults = originInfoLayers();
+  const fix = (design: ProductState["design"]): ProductState["design"] => {
+    if (!design.layers.some((l) => l.type === "image" && l.name === "Arka etiket şablonu")) return design;
+    const layers = design.layers.map((layer) => {
+      if (layer.type !== "text") return layer;
+      const target = defaults.find((field) => field.name === layer.name && field.text === layer.text);
+      return target ? { ...layer, x: target.x, y: target.y, w: target.w, h: target.h,
+        fontFamily: target.fontFamily, fontSize: target.fontSize, lineHeight: target.lineHeight,
+        weight: target.weight, align: target.align, color: target.color } : layer;
+    });
+    const captions = originCaptionLayers();
+    for (const caption of captions) if (!layers.some((layer) => layer.name === caption.name)) layers.push(caption);
+    return { ...design, layers };
+  };
+  return { ...s,
+    products: Object.fromEntries(Object.entries(s.products).map(([slug, product]) => [slug, { ...product, design: fix(product.design) }])),
+    templates: s.templates.map((template) => ({ ...template, design: fix(template.design) })),
   };
 }

@@ -7,8 +7,8 @@ const taste = ["{body}", "{acidity}", "{aroma}", "{balance}", "{finish}"];
 describe("tat profili değerleri", () => {
   it("new labels use the product's four source notes in one taste field", () => {
     const layers = backLabelDesign().layers;
-    expect(layers.filter((l) => l.name === "Tat profili")).toHaveLength(1);
-    expect(layers.find((l) => l.name === "Tat profili")).toMatchObject({ type: "text", text: "{notes}" });
+    expect(layers.filter((l) => l.name.startsWith("Tat profili "))).toHaveLength(4);
+    expect(layers.find((l) => l.name === "Tat profili 4")).toMatchObject({ type: "text", text: "{taste4}" });
     expect(layers.some((l) => l.type === "text" && taste.includes(l.text))).toBe(false);
   });
   it("upgrade changes only taste values and the template image", () => {

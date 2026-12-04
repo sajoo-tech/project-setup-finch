@@ -390,6 +390,29 @@
       "roast": 3
     }
   },
+  "espresso-african-gold": {
+    "category": "Harman",
+    "lot": "AFG-12603",
+    "cert": "FC-AF-55721",
+    "name": "Espresso African Gold",
+    "origin": "Afrika",
+    "region": "Kenya / Ethiopia / Tanzania",
+    "altitude": "Çoklu",
+    "variety": "Kenya AA / Ethiopia Sidamo / Tanzania Peaberry",
+    "process": "Çoklu",
+    "body": "5/5",
+    "acidity": "4/5",
+    "roastLevel": "Koyu Kavrum (Dark Roast)",
+    "notes": "Çikolata\nKaramel\nFındıksı\nCanlı ve parlak asidite",
+    "aroma": "Çikolata\nKaramel",
+    "balance": "Fındıksı",
+    "finish": "Canlı ve parlak asidite",
+    "levels": {
+      "body": 5,
+      "acidity": 4,
+      "roast": 4
+    }
+  },
   "kolombiya-huila": {
     "category": "Single Origin",
     "lot": "",

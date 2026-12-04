@@ -78,6 +78,11 @@ export interface ProductInfo {
   balance: string;
   finish: string;
   notes: string;
+  /** Tat profili satırları (1–4); undefined = notes'tan otomatik. */
+  taste1?: string;
+  taste2?: string;
+  taste3?: string;
+  taste4?: string;
   weight: string;
   flag: string;
   /** default front label URL shipped with the app (may be empty) */

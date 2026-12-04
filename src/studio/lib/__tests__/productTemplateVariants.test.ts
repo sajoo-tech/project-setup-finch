@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { initialState, builtInTemplates, upgradeSingleFixedTemplate, upgradeProductFrontImages } from "../productState";
+import { frontLabelDesign, textLayer } from "../design";
+import { BACK_TEMPLATE_URL, BASE_PRODUCTS } from "../../data/products";
+
+describe("single fixed back-label template", () => {
+  it("keeps only the single uploaded fixed back template and the front template", () => {
+    const templates = builtInTemplates();
+    expect(templates.map((item) => item.id)).toEqual(["tpl-back", "tpl-front"]);
+    const back = templates.find((item) => item.id === "tpl-back");
+    const background = back?.design.layers.find((layer) => layer.name === "Arka etiket şablonu");
+    expect(background?.type === "image" && background.src).toBe(BACK_TEMPLATE_URL);
+  });
+
+  it("assigns the single fixed back template to every catalog product", () => {
+    const state = initialState();
+    expect(BASE_PRODUCTS).toHaveLength(19);
+    for (const info of BASE_PRODUCTS) {
+      const product = state.products[info.slug];
+      expect(product?.templateId).toBe("tpl-back");
+      const background = product?.design.layers.find((layer) => layer.name === "Arka etiket şablonu");
+      expect(background?.type === "image" && background.src).toBe(BACK_TEMPLATE_URL);
+    }
+  });
+
+  it("upgrades saved back labels and removes old variant templates without changing product data or custom artwork", () => {
+    const state = initialState();
+    const product = state.products["kenya-aa"];
+    if (!product) throw new Error("Missing Kenya AA");
+    const custom = textLayer({ name: "Custom", text: "Keep me", x: 0.1, y: 0.8, w: 0.3, h: 0.02 });
+    product.lot = "KENYA-LOT";
+    product.templateId = "tpl-back-blue";
+    product.design.layers = [
+      ...product.design.layers.map((layer) => layer.type === "image" && layer.name === "Arka etiket şablonu" ? { ...layer, src: "/old-back.png" } : layer),
+      custom,
+    ];
+    state.templates.push({ id: "tpl-back-blue", name: "Arka Etiket — Mavi", builtIn: true, design: structuredClone(product.design), updatedAt: 0 });
+    state.templates[0]!.design.layers = state.templates[0]!.design.layers.map((layer) =>
+      layer.type === "image" && layer.name === "Arka etiket şablonu" ? { ...layer, src: "/old-back.png" } : layer,
+    );
+    state.target = { kind: "template", id: "tpl-back-blue" };
+
+    const next = upgradeSingleFixedTemplate(state);
+    const upgraded = next.products["kenya-aa"];
+    const background = upgraded?.design.layers.find((layer) => layer.name === "Arka etiket şablonu");
+    expect(upgraded?.lot).toBe("KENYA-LOT");
+    expect(upgraded?.templateId).toBe("tpl-back");
+    expect(upgraded?.design.layers.find((layer) => layer.id === custom.id)).toEqual(custom);
+    expect(background?.type === "image" && background.src).toBe(BACK_TEMPLATE_URL);
+    expect(next.templates.map((item) => item.id)).toEqual(["tpl-back", "tpl-front"]);
+    const backTemplateBg = next.templates.find((item) => item.id === "tpl-back")?.design.layers.find((layer) => layer.name === "Arka etiket şablonu");
+    expect(backTemplateBg?.type === "image" && backTemplateBg.src).toBe(BACK_TEMPLATE_URL);
+    expect(next.target).toEqual({ kind: "template", id: "tpl-back" });
+    expect(upgradeSingleFixedTemplate(next)).toEqual(next);
+  });
+
+  it("does not replace a product's front design during the assignment upgrade", () => {
+    const state = initialState();
+    const slug = "colombia-supremo";
+    const product = state.products[slug];
+    if (!product) throw new Error("Missing Colombia");
+    product.design = frontLabelDesign();
+    product.templateId = "tpl-front";
+    const before = structuredClone(product.design);
+    const next = upgradeSingleFixedTemplate(state);
+    expect(next.products[slug]?.design).toEqual(before);
+    expect(next.products[slug]?.templateId).toBe("tpl-front");
+  });
+
+  it("updates saved product front image URLs without overwriting user overrides or designs", () => {
+    const state = initialState();
+    const uploadedSlugs = [
+      "colombia-supremo", "guatemala-antigua", "jamaica-blue-mountain", "kenya-aa",
+      "moka-pot-blend", "nicaragua-gold", "special-espresso-blend", "special-filter-blend",
+      "sumatra-blue-batak", "espresso-african-gold",
+    ];
+    for (const slug of uploadedSlugs) {
+      expect(state.products[slug]?.info.front).toMatch(/^\/__l5e\/assets-v1\/.+\.webp$/);
+    }
+    state.products["kenya-aa"]!.info.front = "/old-broken.png";
+    state.products["kenya-aa"]!.frontOverride = "media:custom";
+    const next = upgradeProductFrontImages(state);
+    expect(next.products["kenya-aa"]?.info.front).toBe(BASE_PRODUCTS.find((p) => p.slug === "kenya-aa")?.front);
+    expect(next.products["kenya-aa"]?.frontOverride).toBe("media:custom");
+  });
+});

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { Layer, ProductState } from "@/studio/types";
 import { imageLayer, textLayer, uid, LABEL_FONTS } from "@/studio/lib/design";
 import { FLAGS, ICONS } from "@/studio/lib/graphics";
-import { TOKENS, autoSubtitle, subtitleOf } from "@/studio/lib/tokens";
+import { TOKENS, TASTE_KEYS, autoSubtitle, subtitleOf, tasteLines } from "@/studio/lib/tokens";
 import { GRINDS } from "@/studio/data/products";
 import { ACCEPT_ATTR, } from "@/studio/lib/media";
 import { missingImages } from "@/studio/lib/images";
@@ -167,12 +167,33 @@ function Studio() {
           </div>
           {tab === "print" ? (
             <div className="w-full max-w-2xl">
-              {printable ? <SheetPreview w={sheet.layout.pageW} h={sheet.layout.pageH} draw={(c) => renderSheet(c, sheet.layout, printPages[currentPage] ?? [], s.mediaUrls, 4, { guides: P.guides, cropMarks: P.cropMarks, placeholders: P.mode !== "batch" })} /> : <div className="flex min-h-64 items-center justify-center border border-dashed border-border p-4 text-center text-sm text-muted-foreground">{sheet.layout.cells.length ? "Baskı için ürün seçilmedi." : "Bu ölçülerle A4 sayfasına etiket sığmıyor."}</div>}
+              {printable ? <div className="relative">
+                <SheetPreview w={sheet.layout.pageW} h={sheet.layout.pageH} draw={(c) => renderSheet(c, sheet.layout, printPages[currentPage] ?? [], s.mediaUrls, 4, { guides: P.guides, cropMarks: P.cropMarks, placeholders: P.mode !== "batch" })} />
+                {P.mode !== "batch" && sheet.layout.cells.map((cell, i) => {
+                  const filled = P.mode === "same" || P.slots[i] !== "";
+                  const setSlot = (slug: string) => { const sl = sheet.layout.cells.map((_, j) => (P.mode === "same" ? P.main : (P.slots[j] ?? P.main))); sl[i] = slug; s.updatePrint({ mode: "each", slots: sl }); };
+                  const style = { left: `${(cell.x / sheet.layout.pageW) * 100}%`, top: `${(cell.y / sheet.layout.pageH) * 100}%`, width: `${(cell.w / sheet.layout.pageW) * 100}%`, height: `${(cell.h / sheet.layout.pageH) * 100}%` };
+                  return (
+                    <div key={i} className="absolute" style={style}>
+                      <button type="button" aria-label={`Konum ${i + 1}: ${product?.info.name ?? ""} ekle`} title={`${product?.info.name ?? ""} buraya ekle`}
+                        disabled={!product} onClick={() => product && setSlot(product.info.slug)}
+                        className="absolute inset-0 border-2 border-transparent transition-colors hover:border-primary hover:bg-primary/10" />
+                      {filled && <button type="button" aria-label={`Konum ${i + 1} etiketini sil`} title="Etiketi sil" onClick={() => setSlot("")}
+                        className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-destructive text-lg font-bold text-destructive-foreground shadow">×</button>}
+                    </div>
+                  );
+                })}
+              </div> : <div className="flex min-h-64 items-center justify-center border border-dashed border-border p-4 text-center text-sm text-muted-foreground">{sheet.layout.cells.length ? "Baskı için ürün seçilmedi." : "Bu ölçülerle A4 sayfasına etiket sığmıyor."}</div>}
               {P.mode === "batch" && printable && <div className="mt-3 flex items-center justify-center gap-3">
                 <Button size="icon" variant="outline" aria-label="Önceki sayfa" title="Önceki sayfa" disabled={currentPage === 0} onClick={() => setPageIndex(currentPage - 1)}><ChevronUp /></Button>
                 <span className="text-sm" aria-live="polite">Sayfa {currentPage + 1} / {printPages.length}</span>
                 <Button size="icon" variant="outline" aria-label="Sonraki sayfa" title="Sonraki sayfa" disabled={currentPage === printPages.length - 1} onClick={() => setPageIndex(currentPage + 1)}><ChevronDown /></Button>
               </div>}
+              {P.mode !== "batch" && <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm">
+                <span>Seçili ürün: <b>{product?.info.name ?? "—"}</b></span>
+                <Button size="sm" variant="outline" onClick={() => s.updatePrint({ mode: "each", slots: sheet.layout.cells.map(() => "") })}>Tümünü temizle</Button>
+              </div>}
+              {P.mode !== "batch" && <p className="mt-2 text-center text-xs text-muted-foreground">Listeden bir ürüne basın, sonra etiketin gideceği bölüme dokunun. × ile bölümü boşaltın.</p>}
               <p className="mt-2 text-center text-xs text-muted-foreground">{sheet.layout.label} — önizleme PDF/PNG ile birebir aynı çizimdir.</p>
             </div>
           ) : (
@@ -319,6 +340,14 @@ function Studio() {
                     </label>
                   );
                 })}
+                <fieldset className="space-y-2 rounded-md border border-border p-2">
+                  <legend className="px-1 text-sm font-semibold">Tat profili · satır satır</legend>
+                  {TASTE_KEYS.map((k, n) => (
+                    <label key={k} className={lbl}>{n + 1}. satır
+                      <input className={inp} value={tasteLines(product.info)[n] ?? ""} onChange={(e) => s.updateProduct(product.info.slug, { info: { [k]: e.target.value } })} />
+                    </label>
+                  ))}
+                </fieldset>
                 <label className={lbl}>Bayrak
                   <select className={inp} value={product.info.flag} onChange={(e) => s.updateProduct(product.info.slug, { info: { flag: e.target.value } })}>
                     <option value="">Bayrak yok</option>{Object.entries(FLAGS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
@@ -332,7 +361,7 @@ function Studio() {
                   <label className={lbl}>Lot / Parti<input className={inp} value={product.lot} onChange={(e) => s.updateProduct(product.info.slug, { lot: e.target.value })} /></label>
                 </div>
                 <label className={lbl}>Sertifika<input className={inp} value={product.cert} onChange={(e) => s.updateProduct(product.info.slug, { cert: e.target.value })} /></label>
-                <p className="text-xs text-muted-foreground">Excel'deki FC-LT ve FC-CR kodları iç takip / referans kodlarıdır; resmi parti veya sertifika numarası değildir. * işaretli bilgiler ve organik, kafeinsiz, menşei iddiaları baskıdan önce tedarikçi belgeleriyle doğrulanmalıdır.</p>
+                <p className="text-xs text-muted-foreground">{product.info.slug === "espresso-african-gold" ? "Bu ürünün lot ve sertifika numaraları örnek kayıt numaralarıdır; gerçek üretim ve sertifika bilgileri baskıdan önce doğrulanmalıdır." : "Excel'deki FC-LT ve FC-CR kodları iç takip / referans kodlarıdır; resmi parti veya sertifika numarası değildir. * işaretli bilgiler ve organik, kafeinsiz, menşei iddiaları baskıdan önce tedarikçi belgeleriyle doğrulanmalıdır."}</p>
                 <div className="flex flex-wrap gap-2 text-sm">{GRINDS.map((g) => (
                   <label key={g.key} className="flex items-center gap-1"><input type="checkbox" checked={product.grinds.includes(g.key)} onChange={(e) => s.updateProduct(product.info.slug, { grinds: e.target.checked ? [...product.grinds, g.key] : product.grinds.filter((x) => x !== g.key) })} />{g.label}</label>
                 ))}</div>
@@ -397,7 +426,7 @@ function Studio() {
               </div>
               {P.mode === "batch" && <BatchSelection />}
               {P.mode === "each" && sheet.layout.cells.map((_, i) => (
-                <label key={i} className={lbl}>Konum {i + 1}<select className={inp} value={P.slots[i] ?? P.main} onChange={(e) => { const sl = [...P.slots]; sl[i] = e.target.value; s.updatePrint({ slots: sl }); }}>{products.map((p) => <option key={p.info.slug} value={p.info.slug}>{p.info.name}</option>)}</select></label>
+                <label key={i} className={lbl}>Konum {i + 1}<select className={inp} value={P.slots[i] ?? P.main} onChange={(e) => { const sl = [...P.slots]; sl[i] = e.target.value; s.updatePrint({ slots: sl }); }}><option value="">— Boş —</option>{products.map((p) => <option key={p.info.slug} value={p.info.slug}>{p.info.name}</option>)}</select></label>
               ))}
               <div className="flex gap-3 text-sm">
                 <label className="flex items-center gap-1"><input type="checkbox" checked={P.guides} onChange={(e) => s.updatePrint({ guides: e.target.checked })} />Tarih alanlarını göster</label>

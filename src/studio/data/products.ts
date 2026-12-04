@@ -1,19 +1,20 @@
 import type { ProductInfo } from "../types";
-import colombia from "@/assets/labels/colombiasupremo.png.asset.json";
+import colombia from "@/assets/labels/colombiasupremo.webp.asset.json";
 import ethiopia from "@/assets/labels/ethiopiansidamo.png.asset.json";
-import guatemala from "@/assets/labels/guatemalaantigua.png.asset.json";
-import jamaica from "@/assets/labels/jamaicablue.png.asset.json";
-import kenya from "@/assets/labels/kenyaa.png.asset.json";
-import nicaragua from "@/assets/labels/nicaragua.png.asset.json";
+import guatemala from "@/assets/labels/guatemalaantigua.webp.asset.json";
+import jamaica from "@/assets/labels/jamaicabluemountainn.webp.asset.json";
+import kenya from "@/assets/labels/kenya.webp.asset.json";
+import nicaragua from "@/assets/labels/nicaragua.webp.asset.json";
 import peruPapagayo from "@/assets/labels/perupapagoya.png.asset.json";
-import sumatra from "@/assets/labels/sumatrablubatak.png.asset.json";
+import sumatra from "@/assets/labels/sumatrabluebatak.webp.asset.json";
 import uganda from "@/assets/labels/ugandabigusi.png.asset.json";
-import moka from "@/assets/labels/mokapot.png.asset.json";
-import espresso from "@/assets/labels/espressoblend.png.asset.json";
-import filter from "@/assets/labels/specialfilterblend.png.asset.json";
+import moka from "@/assets/labels/mokapotblend.webp.asset.json";
+import espresso from "@/assets/labels/specialespresso.webp.asset.json";
+import espressoAfricanGold from "@/assets/labels/espressoafricangold.webp.asset.json";
+import filter from "@/assets/labels/specialfilterblend.webp.asset.json";
 import turkDecaf from "@/assets/labels/turkdecaf.png.asset.json";
 import peruDecaf from "@/assets/labels/perudecaf.png.asset.json";
-import backTemplate from "@/assets/labels/back-label-fixed.png.asset.json";
+import backTemplate from "@/assets/labels/back-label-balanced.webp.asset.json";
 import productSheet from "./productSheet.json";
 
 export const BACK_TEMPLATE_URL = backTemplate.url;
@@ -48,6 +49,7 @@ export const BASE_PRODUCTS: ProductInfo[] = [
   P({ slug: "uganda-bigusi", name: "Uganda Bigusi", code: "FC-SO09", category: "Single Origin", origin: "Uganda", region: "Bigusi", altitude: "1400–1900 m", variety: "%100 Arabica", process: "Yıkanmış", roastLevel: "Orta", body: "Dengeli", acidity: "Orta, canlı", aroma: "Kakao, bitter çikolata", balance: "Dengeli", finish: "Temiz ve kalıcı", notes: "Kakao, bitter çikolata, hafif narenciye", flag: "uganda", front: uganda.url }),
   P({ slug: "honduras", name: "Honduras", code: "", category: "Single Origin", origin: "Honduras", region: "", altitude: "", variety: "", process: "", roastLevel: "", body: "", acidity: "", aroma: "", balance: "", finish: "", notes: "", flag: "", front: "" }),
   P({ slug: "kolombiya-huila", name: "Kolombiya Huila", code: "", category: "Single Origin", origin: "Kolombiya", region: "", altitude: "", variety: "", process: "", roastLevel: "", body: "", acidity: "", aroma: "", balance: "", finish: "", notes: "", flag: "colombia", front: "" }),
+  P({ slug: "espresso-african-gold", name: "Espresso African Gold", code: "", category: "Harman", origin: "Kenya", region: "", altitude: "", variety: "Arabica", process: "", roastLevel: "Orta", body: "Dengeli", acidity: "Canlı, parlak", aroma: "Meyvemsi, çiçeksi", balance: "Canlı", finish: "Parlak", notes: "Meyvemsi, çiçeksi, canlı asidite", flag: "kenya", front: espressoAfricanGold.url }),
 ];
 
 export const GRINDS = [

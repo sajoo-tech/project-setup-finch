@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { Design, EditTarget, MediaItem, PrintSettings, ProductState, StudioState, Template } from "./types";
-import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, upgradeMissingInformation, type ProductPatch } from "./lib/productState";
+import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, upgradeMissingInformation, upgradeDateFieldSize, upgradeBackTemplateSrc, upgradeTasteLines, repairTasteBox, upgradeSingleFixedTemplate, upgradeProductFrontImages, upgradeAfricanGold, upgradeOriginReadability, type ProductPatch } from "./lib/productState";
 import { BACK_TEMPLATE_URL, BASE_PRODUCTS } from "./data/products";
 import { addMediaFile, dataUrlToBlob, deleteMedia, isAccepted, listMedia, renameMedia } from "./lib/media";
 import type { MediaUrls } from "./lib/images";
@@ -146,8 +146,8 @@ function upgradeBatch(s: StudioState): StudioState {
   return next;
 }
 
-const FIXED_TEMPLATE_UPGRADE_KEY = "forcoffee.upgrade.fixed-template.2026-11-19.v1";
-const LEVELS_UPGRADE_KEY = "forcoffee.upgrade.levels.v2";
+const FIXED_TEMPLATE_UPGRADE_KEY = "forcoffee.upgrade.fixed-template.2026-11-23.v6";
+const LEVELS_UPGRADE_KEY = "forcoffee.upgrade.levels.v3";
 function upgradeLevelMarks(s: StudioState): StudioState {
   if (localStorage.getItem(LEVELS_UPGRADE_KEY)) return s;
   const next = upgradeLevels(s);
@@ -181,6 +181,78 @@ function upgradeMissing(s: StudioState): StudioState {
   return next;
 }
 
+const DATE_FIELD_SIZE_UPGRADE_KEY = "forcoffee.upgrade.date-field-size-24.v1";
+function upgradeDateSize(s: StudioState): StudioState {
+  if (localStorage.getItem(DATE_FIELD_SIZE_UPGRADE_KEY)) return s;
+  const next = upgradeDateFieldSize(s);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(DATE_FIELD_SIZE_UPGRADE_KEY, "1");
+  return next;
+}
+
+const BACK_SRC_UPGRADE_KEY = "forcoffee.upgrade.back-template-src.2026-11-24.v1";
+function upgradeBackSrc(s: StudioState): StudioState {
+  if (localStorage.getItem(BACK_SRC_UPGRADE_KEY)) return s;
+  const next = upgradeBackTemplateSrc(s, BACK_TEMPLATE_URL);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(BACK_SRC_UPGRADE_KEY, "1");
+  return next;
+}
+
+const TASTE_LINES_UPGRADE_KEY = "forcoffee.upgrade.taste-lines.2026-11-24.v1";
+function upgradeTaste4(s: StudioState): StudioState {
+  if (localStorage.getItem(TASTE_LINES_UPGRADE_KEY)) return s;
+  const next = upgradeTasteLines(s);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(TASTE_LINES_UPGRADE_KEY, "1");
+  return next;
+}
+
+const TASTE_BOX_REPAIR_KEY = "forcoffee.upgrade.taste-box-repair.2026-11-24.v1";
+function repairTaste(s: StudioState): StudioState {
+  if (localStorage.getItem(TASTE_BOX_REPAIR_KEY)) return s;
+  const next = repairTasteBox(s);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(TASTE_BOX_REPAIR_KEY, "1");
+  return next;
+}
+
+const PRODUCT_FRONT_IMAGES_KEY = "forcoffee.upgrade.product-front-images.2026-11-26.v1";
+function upgradeFrontImages(s: StudioState): StudioState {
+  if (localStorage.getItem(PRODUCT_FRONT_IMAGES_KEY)) return s;
+  const next = upgradeProductFrontImages(s);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(PRODUCT_FRONT_IMAGES_KEY, "1");
+  return next;
+}
+
+const SINGLE_FIXED_TEMPLATE_KEY = "forcoffee.upgrade.single-fixed-template.2026-11-30.v1";
+function upgradeToSingleFixedTemplate(s: StudioState): StudioState {
+  if (localStorage.getItem(SINGLE_FIXED_TEMPLATE_KEY)) return s;
+  const next = upgradeSingleFixedTemplate(s, BACK_TEMPLATE_URL);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(SINGLE_FIXED_TEMPLATE_KEY, "1");
+  return next;
+}
+
+const AFRICAN_GOLD_UPGRADE_KEY = "forcoffee.upgrade.african-gold.2026-12-04.v1";
+function upgradeAfricanGoldInformation(s: StudioState): StudioState {
+  if (localStorage.getItem(AFRICAN_GOLD_UPGRADE_KEY)) return s;
+  const next = upgradeAfricanGold(s);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(AFRICAN_GOLD_UPGRADE_KEY, "1");
+  return next;
+}
+
+const ORIGIN_READABILITY_UPGRADE_KEY = "forcoffee.upgrade.origin-readability.2026-12-04.v2";
+function upgradeOriginTypography(s: StudioState): StudioState {
+  if (localStorage.getItem(ORIGIN_READABILITY_UPGRADE_KEY)) return s;
+  const next = upgradeOriginReadability(upgradeBackTemplateSrc(s, BACK_TEMPLATE_URL));
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(ORIGIN_READABILITY_UPGRADE_KEY, "1");
+  return next;
+}
+
 export function StudioProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<StudioState>(initialState);
   const [ready, setReady] = useState(false);
@@ -202,7 +274,9 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       try {
         const raw = localStorage.getItem(KEY);
         s = raw ? mergeSaved(JSON.parse(raw)) : await migrateLegacy(initialState());
-        s = upgradeMissing(upgradeInformation(upgradeLevelMarks(upgradeFixed(upgradeBatch(upgradeTaste(upgradeNameTypography(upgradeSheet(upgradeV4(upgradeV3(s))))))))));
+        s = upgradeToSingleFixedTemplate(upgradeFrontImages(repairTaste(upgradeTaste4(upgradeBackSrc(upgradeDateSize(upgradeMissing(upgradeInformation(upgradeLevelMarks(upgradeFixed(upgradeBatch(upgradeTaste(upgradeNameTypography(upgradeSheet(upgradeV4(upgradeV3(s))))))))))))))));
+        s = upgradeAfricanGoldInformation(s);
+        s = upgradeOriginTypography(s);
       } catch {
         s = initialState();
       }

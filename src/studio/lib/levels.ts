@@ -10,8 +10,9 @@ export function randomLevels(random = Math.random): LabelLevels {
 export function levelImage(key: string, product: ProductState | undefined): string {
   const levels = product?.levels;
   const count = key === "body" ? levels?.body : key === "acidity" ? levels?.acidity : key === "roast" ? levels?.roast : 0;
-  const centers = key === "acidity" ? [7, 31, 53, 76, 99] : key === "roast" ? [7, 35, 62, 89, 116] : [7, 31, 56, 81, 105];
-  const width = key === "acidity" ? 106 : key === "roast" ? 123 : 112;
-  const dots = centers.slice(0, count ?? 0).map((x) => `<circle cx="${x}" cy="7" r="6.5" fill="black"/>`).join("");
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="14" viewBox="0 0 ${width} 14">${dots}</svg>`)}`;
+  // Measured on the 1372 × 1920 fixed back template, relative to each level layer's left edge.
+  const centers = key === "acidity" ? [17, 58, 98, 138, 177] : key === "roast" ? [17, 64, 110, 156, 202] : [17, 60, 104, 147, 189];
+  const width = key === "acidity" ? 196 : key === "roast" ? 222 : 206;
+  const dots = centers.slice(0, count ?? 0).map((x) => `<circle cx="${x}" cy="16" r="11.5" fill="black"/>`).join("");
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="32" viewBox="0 0 ${width} 32">${dots}</svg>`)}`;
 }
