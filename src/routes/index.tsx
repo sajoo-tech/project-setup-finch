@@ -114,7 +114,7 @@ function Studio() {
   const setLayers = (layers: Layer[], history = true) => s.setDesign(t, { ...design, layers }, { history });
   const patch = (p: Partial<Layer>) => layer && setLayers(design.layers.map((l) => (l.id === layer.id ? ({ ...l, ...p } as Layer) : l)));
   const add = (l: Layer) => { setLayers([...design.layers, l]); setSel(l.id); };
-  const move = (i: number, d: number) => { const a = [...design.layers]; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j]!, a[i]!]; setLayers(a); };
+  const move = (i: number, d: number) => { const a = [...design.layers]; const j = i + d; const from = a[i]; const to = a[j]; if (!from || !to) return; a[i] = to; a[j] = from; setLayers(a); };
   const missing = missingImages(design, product, s.mediaUrls);
   const run = async (fn: () => Promise<void>) => { setBusy(true); try { await fn(); } catch (e) { toast.error(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } };
   const filtered = products.filter((p) => p.info.name.toLocaleLowerCase("tr").includes(q.toLocaleLowerCase("tr")));
@@ -175,11 +175,11 @@ function Studio() {
                   const style = { left: `${(cell.x / sheet.layout.pageW) * 100}%`, top: `${(cell.y / sheet.layout.pageH) * 100}%`, width: `${(cell.w / sheet.layout.pageW) * 100}%`, height: `${(cell.h / sheet.layout.pageH) * 100}%` };
                   return (
                     <div key={i} className="absolute" style={style}>
-                      <button type="button" aria-label={`Konum ${i + 1}: ${product?.info.name ?? ""} ekle`} title={`${product?.info.name ?? ""} buraya ekle`}
+                      <Button variant="ghost" type="button" aria-label={`Konum ${i + 1}: ${product?.info.name ?? ""} ekle`} title={`${product?.info.name ?? ""} buraya ekle`}
                         disabled={!product} onClick={() => product && setSlot(product.info.slug)}
-                        className="absolute inset-0 border-2 border-transparent transition-colors hover:border-primary hover:bg-primary/10" />
-                      {filled && <button type="button" aria-label={`Konum ${i + 1} etiketini sil`} title="Etiketi sil" onClick={() => setSlot("")}
-                        className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-destructive text-lg font-bold text-destructive-foreground shadow">×</button>}
+                        className="absolute inset-0 h-full w-full rounded-none border-2 border-transparent transition-colors hover:border-primary hover:bg-primary/10" />
+                      {filled && <Button variant="destructive" size="icon" type="button" aria-label={`Konum ${i + 1} etiketini sil`} title="Etiketi sil" onClick={() => setSlot("")}
+                        className="absolute right-1 top-1 h-8 w-8"><Trash2 /></Button>}
                     </div>
                   );
                 })}
@@ -193,7 +193,6 @@ function Studio() {
                 <span>Seçili ürün: <b>{product?.info.name ?? "—"}</b></span>
                 <Button size="sm" variant="outline" onClick={() => s.updatePrint({ mode: "each", slots: sheet.layout.cells.map(() => "") })}>Tümünü temizle</Button>
               </div>}
-              {P.mode !== "batch" && <p className="mt-2 text-center text-xs text-muted-foreground">Listeden bir ürüne basın, sonra etiketin gideceği bölüme dokunun. × ile bölümü boşaltın.</p>}
               <p className="mt-2 text-center text-xs text-muted-foreground">{sheet.layout.label} — önizleme PDF/PNG ile birebir aynı çizimdir.</p>
             </div>
           ) : (

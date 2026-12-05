@@ -5,20 +5,20 @@
       "capability": "code",
       "source": "Updated TanStack label studio and existing A4 PDF tool",
       "outcome": "Merge latest studio features while preserving target runtime and improve balanced origin typography",
-      "status": "pending",
-      "next_action": "Inspect changes, merge source and verify labels, saved upgrades and exports"
+      "status": "verified",
+      "next_action": "None"
     },
     {
-      "capability": "schema / records / auth / authorization / secrets / external providers",
-      "source": "Source has no database, users, credentials or network services",
+      "capability": "schema / records / auth / authorization / secrets",
+      "source": "Source has no database, users or credentials; existing browser-saved studio and session-only PDFs retained",
       "outcome": "Not applicable; retain device-only processing",
       "status": "not_applicable",
       "next_action": "None"
     },
     {
       "capability": "uploaded file bytes",
-      "source": "Source keeps PDFs in memory",
-      "outcome": "Keep uploads session-only",
+      "source": "Source asset pointers belong to another project; studio uploads are browser-only and PDFs in memory",
+      "outcome": "Downloaded and reuploaded all 11 active revised images to target assets; retained IndexedDB media and session-only PDFs",
       "status": "verified",
       "next_action": "None"
     },
@@ -31,22 +31,29 @@
     },
     {
       "capability": "installability / offline",
-      "source": "Source manifest and unsafe cache worker; target already has guarded PWA",
-      "outcome": "Retain target home-screen and guarded offline support; do not import source worker",
-      "status": "verified",
-      "next_action": "None"
+      "source": "Existing guarded PWA with source image warming and expanded asset caching",
+      "outcome": "Preserved manifest and preview guards; merged image warming, same-origin caching and TanStack output directory",
+      "status": "verification_pending",
+      "next_action": "Publish updated version and verify generated worker installation and offline reopening on published origin"
     },
     {
       "capability": "cutover",
-      "source": "Existing /orders navigation",
-      "outcome": "Replace incomplete order workspace; keep label studio untouched",
+      "source": "Existing studio and /orders navigation",
+      "outcome": "Updated studio in place, retained unchanged order processing and target pinned dependencies",
       "status": "verified",
       "next_action": "None"
     },
     {
       "capability": "verification",
-      "source": "Source has no tests",
-      "outcome": "Add placement and barcode safety tests plus real PDF browser flow",
+      "source": "Source studio tests and target order tests",
+      "outcome": "88 tests passed; all 19 labels checked at desktop and phone; edited data read back after reload; saved layout migrated with custom artwork intact; blank slot and PDF/PNG downloads verified; both A4 PDFs rendered and inspected",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "external providers",
+      "source": "Existing browser Google Fonts and platform media URLs; no new external provider",
+      "outcome": "Preserved font loading and verified media requests with no failed responses",
       "status": "verified",
       "next_action": "None"
     }

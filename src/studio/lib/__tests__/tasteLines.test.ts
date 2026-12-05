@@ -19,12 +19,15 @@ import { textLayer } from "../design";
 describe("tat profili onarımı", () => {
   it("removes stray text in the taste box and keeps exactly four lines", () => {
     const s = initialState();
-    const slug = s.order[0]!;
-    s.products[slug]!.design.layers.push(textLayer({ name: "Eski", text: "{aroma}{balance}{finish}", x: 0.05, y: 0.36, w: 0.25, h: 0.03, fontSize: 0.01 }));
-    s.products[slug]!.info.taste1 = "Karamel\nSütlü";
+    const slug = s.order[0];
+    const product = slug ? s.products[slug] : undefined;
+    if (!slug || !product) throw new Error("Missing product");
+    product.design.layers.push(textLayer({ name: "Eski", text: "{aroma}{balance}{finish}", x: 0.05, y: 0.36, w: 0.25, h: 0.03, fontSize: 0.01 }));
+    product.info.taste1 = "Karamel\nSütlü";
     const next = repairTasteBox(s);
-    const p = next.products[slug]!;
+    const p = next.products[slug];
+    if (!p) throw new Error("Missing upgraded product");
     expect(p.design.layers.filter((l) => l.type === "text" && l.x < 0.33 && l.y > 0.34 && l.y < 0.52).map((l) => l.type === "text" && l.text)).toEqual(["{taste1}", "{taste2}", "{taste3}", "{taste4}"]);
-    expect(p.info.taste1).toBeUndefined();
+    expect(p.info.taste1).toBe("Karamel\nSütlü");
   });
 });

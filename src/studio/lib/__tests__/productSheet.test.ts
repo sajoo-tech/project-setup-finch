@@ -73,11 +73,15 @@ describe("uploaded product sheet", () => {
   });
   it("completes only legacy unspecified blend fields and never invents tracking codes", () => {
     const s = initialState();
-    const filter = s.products["special-filter-blend"]!;
+    const filter = s.products["special-filter-blend"];
+    if (!filter) throw new Error("Missing filter");
     filter.info = { ...filter.info, name: "Özel Filtrem", origin: "Belirtilmemiş (harman)", region: "Belirtilmemiş", altitude: "Belirtilmemiş", process: "Belirtilmemiş" };
-    const decaf = s.products["decaf-kafeinsiz-turk-kahvesi"]!;
+    const decaf = s.products["decaf-kafeinsiz-turk-kahvesi"];
+    if (!decaf) throw new Error("Missing decaf");
     decaf.info = { ...decaf.info, origin: "Belirtilmemiş", region: "Belirtilmemiş", altitude: "Belirtilmemiş" };
-    s.products["colombia-supremo"]!.info.origin = "Benim menşeim";
+    const colombia = s.products["colombia-supremo"];
+    if (!colombia) throw new Error("Missing Colombia");
+    colombia.info.origin = "Benim menşeim";
     const next = upgradeMissingInformation(s);
     expect(next.products["special-filter-blend"]?.info).toMatchObject({ name: "Özel Filtrem", origin: "Çoklu menşe (harman)", region: "Farklı üretim bölgeleri", altitude: "Bileşenlere göre değişir", process: "Bileşenlere göre değişir" });
     expect(next.products["decaf-kafeinsiz-turk-kahvesi"]?.info).toMatchObject({ origin: "Çoklu menşe", region: "Farklı üretim bölgeleri", altitude: "Bileşenlere göre değişir" });

@@ -35,7 +35,7 @@ describe("fixed template replacement", () => {
     const product = state.products["colombia-supremo"];
     if (!product) throw new Error("Missing Colombia");
     const oldTaste = ["Gövde", "Asidite", "Aroma", "İçim dengesi", "Bitiş"].map((name, i) =>
-      textLayer({ name: `Tat · ${name}`, text: ["{body}", "{acidity}", "{aroma}", "{balance}", "{finish}"][i]!, x: 0.06, y: 0.28 + i * 0.04, w: 0.25, h: 0.04 }),
+      textLayer({ name: `Tat · ${name}`, text: ["{body}", "{acidity}", "{aroma}", "{balance}", "{finish}"][i] ?? "", x: 0.06, y: 0.28 + i * 0.04, w: 0.25, h: 0.04 }),
     );
     product.design.layers = product.design.layers.filter((l) => l.name !== "Tat profili");
     product.design.layers.push(
@@ -44,7 +44,9 @@ describe("fixed template replacement", () => {
       imageLayer({ name: "Bayrak", src: "flag:auto", x: 0.4, y: 0.21, w: 0.1, h: 0.02 }),
     );
     const next = upgradeFixedTemplate(state);
-    const design = next.products["colombia-supremo"]!.design;
+    const updated = next.products["colombia-supremo"];
+    if (!updated) throw new Error("Missing updated product");
+    const design = updated.design;
     expect(design.aspect).toBe(BACK_TEMPLATE_ASPECT);
     expect(design.layers.filter((l) => l.name.startsWith("Tat profili "))).toHaveLength(4);
     expect(design.layers.some((l) => l.name.startsWith("Tat · "))).toBe(false);

@@ -35,7 +35,9 @@ describe("single fixed back-label template", () => {
       custom,
     ];
     state.templates.push({ id: "tpl-back-blue", name: "Arka Etiket — Mavi", builtIn: true, design: structuredClone(product.design), updatedAt: 0 });
-    state.templates[0]!.design.layers = state.templates[0]!.design.layers.map((layer) =>
+    const template = state.templates[0];
+    if (!template) throw new Error("Missing template");
+    template.design.layers = template.design.layers.map((layer) =>
       layer.type === "image" && layer.name === "Arka etiket şablonu" ? { ...layer, src: "/old-back.png" } : layer,
     );
     state.target = { kind: "template", id: "tpl-back-blue" };
@@ -77,8 +79,10 @@ describe("single fixed back-label template", () => {
     for (const slug of uploadedSlugs) {
       expect(state.products[slug]?.info.front).toMatch(/^\/__l5e\/assets-v1\/.+\.webp$/);
     }
-    state.products["kenya-aa"]!.info.front = "/old-broken.png";
-    state.products["kenya-aa"]!.frontOverride = "media:custom";
+    const kenya = state.products["kenya-aa"];
+    if (!kenya) throw new Error("Missing Kenya");
+    kenya.info.front = "/old-broken.png";
+    kenya.frontOverride = "media:custom";
     const next = upgradeProductFrontImages(state);
     expect(next.products["kenya-aa"]?.info.front).toBe(BASE_PRODUCTS.find((p) => p.slug === "kenya-aa")?.front);
     expect(next.products["kenya-aa"]?.frontOverride).toBe("media:custom");

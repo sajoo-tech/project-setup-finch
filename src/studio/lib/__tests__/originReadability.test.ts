@@ -19,10 +19,20 @@ describe("origin readability saved-label upgrade", () => {
     expect(updated.info).toEqual(before.info);
     expect(updated.lot).toBe("MY-LOT");
     expect(updated.grinds).toEqual(["moka"]);
-    expect(updated.design.layers.filter((l) => !l.name.startsWith("Menşei · ")))
-      .toEqual(before.design.layers.filter((l) => !l.name.startsWith("Menşei · ")));
+    expect(updated.design.layers.filter((l) => !l.name.startsWith("Menşei · ") && !l.name.startsWith("Menşei başlık · ")))
+      .toEqual(before.design.layers.filter((l) => !l.name.startsWith("Menşei · ") && !l.name.startsWith("Menşei başlık · ")));
     expect(result.print).toEqual(state.print);
     expect(result.target).toEqual(state.target);
+  });
+
+  it("keeps custom text inside the taste panel during the source upgrade", async () => {
+    const { repairTasteBox } = await import("../productState");
+    const state = initialState();
+    const product = state.products["kenya-aa"];
+    if (!product) throw new Error("Missing product");
+    const custom = textLayer({ name: "My artwork", text: "My note", x: 0.1, y: 0.4, w: 0.2, h: 0.02 });
+    product.design.layers.push(custom);
+    expect(repairTasteBox(state).products["kenya-aa"]?.design.layers.find((l) => l.id === custom.id)).toEqual(custom);
   });
 
   it("leaves front designs untouched even with an origin token", () => {

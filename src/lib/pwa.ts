@@ -21,4 +21,16 @@ export async function setupPwa() {
   }
   const { registerSW } = await import("virtual:pwa-register");
   registerSW({ immediate: true });
+  const registration = await navigator.serviceWorker.ready;
+  try {
+    const cache = await caches.open(`workbox-runtime-${registration.scope}`);
+    if (!await cache.match(location.pathname)) await cache.add(location.pathname);
+  } catch { /* The first online visit can be retried later. */ }
+  const pointers = import.meta.glob<{ url: string }>("/src/assets/**/*.asset.json", { eager: true, import: "default" });
+  const cache = await caches.open("images");
+  await Promise.allSettled(Object.values(pointers).map(async ({ url }) => {
+    if (await cache.match(url)) return;
+    const response = await fetch(url, { mode: "same-origin" });
+    if (response.ok) await cache.put(url, response);
+  }));
 }

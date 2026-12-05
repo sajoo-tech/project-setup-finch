@@ -3,6 +3,7 @@ import { computeLayout, fitAspect, type PageLayout, type Rect } from "./layout";
 import { getImage, imageState, resolveSrc, type MediaUrls } from "./images";
 import { resolveText, tokenData, type TokenData } from "./tokens";
 import { LABEL_FONTS } from "./design";
+import { fitText } from "./textFit";
 
 const fontStack = (family: string) => (family === "Arial" ? "Arial, Helvetica, sans-serif" : `"${family}", Arial, sans-serif`);
 
@@ -156,44 +157,15 @@ function drawImageLayer(ctx: CanvasRenderingContext2D, l: ImageLayer, lw: number
   }
 }
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
-  const out: string[] = [];
-  for (const para of text.split("\n")) {
-    const words = para.split(/\s+/).filter(Boolean);
-    if (!words.length) {
-      out.push("");
-      continue;
-    }
-    let line = words[0] ?? "";
-    for (const w of words.slice(1)) {
-      const test = `${line} ${w}`;
-      if (ctx.measureText(test).width <= maxW) line = test;
-      else {
-        out.push(line);
-        line = w;
-      }
-    }
-    out.push(line);
-  }
-  return out;
-}
-
 function drawTextLayer(ctx: CanvasRenderingContext2D, l: TextLayer, lw: number, lh: number, unit: number, data: TokenData) {
   const text = resolveText(l.text, data);
   if (!text.trim()) return;
-  let size = l.fontSize * unit;
   const font = (s: number) => `${l.italic ? "italic " : ""}${l.weight} ${s}px ${fontStack(l.fontFamily)}`;
-  let lines: string[] = [];
-  const isProductName = l.text === "{name}";
-  // Shrink to fit the box (never overflow onto the printed artwork).
-  for (let i = 0; i < (isProductName ? 120 : 30); i++) {
+  const { size, lines } = fitText(text, lw, lh, l.fontSize * unit, l.lineHeight, (value, size) => {
     ctx.font = font(size);
-    lines = wrap(ctx, text, lw);
-    const widest = Math.max(...lines.map((s) => ctx.measureText(s).width));
-    const height = lines.length * size * l.lineHeight;
-    if ((widest <= lw * 1.001 && height <= lh * 1.05) || (!isProductName && size < l.fontSize * unit * 0.3)) break;
-    size *= 0.93;
-  }
+    return ctx.measureText(value).width;
+  });
+  ctx.font = font(size);
   ctx.fillStyle = l.color;
   ctx.textAlign = l.align;
   ctx.textBaseline = "middle";

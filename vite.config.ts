@@ -21,14 +21,15 @@ export default defineConfig({
         injectRegister: null,
         manifest: false,
         filename: "sw.js",
+        outDir: "dist/client",
         devOptions: { enabled: false },
         workbox: {
-          globPatterns: ["**/*.{js,css,woff2,png,svg,ico,webmanifest}"],
+          globPatterns: ["**/*.{js,css,woff2,png,jpg,jpeg,webp,svg,ico,webmanifest,wasm,json}"],
           maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
           navigateFallback: null,
           runtimeCaching: [
-            { urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/~oauth"), handler: "NetworkFirst", options: { cacheName: "pages", networkTimeoutSeconds: 4 } },
-            { urlPattern: ({ request }) => request.destination === "image", handler: "CacheFirst", options: { cacheName: "images", expiration: { maxEntries: 200 } } },
+            { urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/~oauth"), handler: "NetworkFirst", options: { networkTimeoutSeconds: 4 } },
+            { urlPattern: ({ request, url }) => url.origin === self.location.origin && (request.destination === "image" || url.pathname.startsWith("/__l5e/assets-v1/")), handler: "CacheFirst", options: { cacheName: "images", expiration: { maxEntries: 200 } } },
             { urlPattern: ({ request }) => request.destination === "font" || request.destination === "style", handler: "StaleWhileRevalidate", options: { cacheName: "fonts-styles" } },
           ],
         },
