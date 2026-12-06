@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { initialState, builtInTemplates, upgradeSingleFixedTemplate, upgradeProductFrontImages } from "../productState";
 import { frontLabelDesign, textLayer } from "../design";
-import { BACK_TEMPLATE_URL, BASE_PRODUCTS } from "../../data/products";
+import { BACK_TEMPLATE_URL, BASE_PRODUCTS, PRODUCT_BACK_URLS } from "../../data/products";
 
 describe("single fixed back-label template", () => {
   it("keeps only the single uploaded fixed back template and the front template", () => {
@@ -16,6 +16,7 @@ describe("single fixed back-label template", () => {
     const state = initialState();
     expect(BASE_PRODUCTS).toHaveLength(19);
     for (const info of BASE_PRODUCTS) {
+      if (PRODUCT_BACK_URLS[info.slug]) continue;
       const product = state.products[info.slug];
       expect(product?.templateId).toBe("tpl-back");
       const background = product?.design.layers.find((layer) => layer.name === "Arka etiket şablonu");
@@ -25,8 +26,8 @@ describe("single fixed back-label template", () => {
 
   it("upgrades saved back labels and removes old variant templates without changing product data or custom artwork", () => {
     const state = initialState();
-    const product = state.products["kenya-aa"];
-    if (!product) throw new Error("Missing Kenya AA");
+    const product = state.products["peru-organic-decaf"];
+    if (!product) throw new Error("Missing product");
     const custom = textLayer({ name: "Custom", text: "Keep me", x: 0.1, y: 0.8, w: 0.3, h: 0.02 });
     product.lot = "KENYA-LOT";
     product.templateId = "tpl-back-blue";
@@ -43,7 +44,7 @@ describe("single fixed back-label template", () => {
     state.target = { kind: "template", id: "tpl-back-blue" };
 
     const next = upgradeSingleFixedTemplate(state);
-    const upgraded = next.products["kenya-aa"];
+    const upgraded = next.products["peru-organic-decaf"];
     const background = upgraded?.design.layers.find((layer) => layer.name === "Arka etiket şablonu");
     expect(upgraded?.lot).toBe("KENYA-LOT");
     expect(upgraded?.templateId).toBe("tpl-back");

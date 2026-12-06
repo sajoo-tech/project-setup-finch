@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { Design, EditTarget, MediaItem, PrintSettings, ProductState, StudioState, Template } from "./types";
-import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, upgradeMissingInformation, upgradeDateFieldSize, upgradeBackTemplateSrc, upgradeTasteLines, repairTasteBox, upgradeSingleFixedTemplate, upgradeProductFrontImages, upgradeAfricanGold, upgradeOriginReadability, type ProductPatch } from "./lib/productState";
+import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, upgradeMissingInformation, upgradeDateFieldSize, upgradeBackTemplateSrc, upgradeTasteLines, repairTasteBox, upgradeSingleFixedTemplate, upgradeProductFrontImages, upgradeAfricanGold, upgradeOriginReadability, upgradeProductBackLabels, type ProductPatch } from "./lib/productState";
 import { BACK_TEMPLATE_URL, BASE_PRODUCTS } from "./data/products";
 import { addMediaFile, dataUrlToBlob, deleteMedia, isAccepted, listMedia, renameMedia } from "./lib/media";
 import type { MediaUrls } from "./lib/images";
@@ -253,6 +253,15 @@ function upgradeOriginTypography(s: StudioState): StudioState {
   return next;
 }
 
+const PRODUCT_BACK_UPGRADE_KEY = "forcoffee.upgrade.product-back-labels.2026-12-06.v1";
+function upgradeProductBacks(s: StudioState): StudioState {
+  if (localStorage.getItem(PRODUCT_BACK_UPGRADE_KEY)) return s;
+  const next = upgradeProductBackLabels(s);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(PRODUCT_BACK_UPGRADE_KEY, "1");
+  return next;
+}
+
 export function StudioProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<StudioState>(initialState);
   const [ready, setReady] = useState(false);
@@ -277,6 +286,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         s = upgradeToSingleFixedTemplate(upgradeFrontImages(repairTaste(upgradeTaste4(upgradeBackSrc(upgradeDateSize(upgradeMissing(upgradeInformation(upgradeLevelMarks(upgradeFixed(upgradeBatch(upgradeTaste(upgradeNameTypography(upgradeSheet(upgradeV4(upgradeV3(s))))))))))))))));
         s = upgradeAfricanGoldInformation(s);
         s = upgradeOriginTypography(s);
+        s = upgradeProductBacks(s);
       } catch {
         s = initialState();
       }

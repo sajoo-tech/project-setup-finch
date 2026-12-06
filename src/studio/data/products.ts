@@ -19,6 +19,12 @@ import productSheet from "./productSheet.json";
 
 export const BACK_TEMPLATE_URL = backTemplate.url;
 
+/** Finished per-product back labels, keyed by product slug (file name = slug). */
+export const PRODUCT_BACK_URLS: Record<string, string> = Object.fromEntries(
+  Object.entries(import.meta.glob<{ url: string }>("@/assets/labels/back/*.webp.asset.json", { eager: true, import: "default" }))
+    .map(([path, a]) => [path.split("/").pop()!.replace(".webp.asset.json", ""), a.url]),
+);
+
 type Seed = Omit<ProductInfo, "weight" | "subtitle"> & { weight?: string; subtitle?: string };
 
 /** subtitle "" = automatic ("Kategori · Menşei"). */

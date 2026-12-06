@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { initialState, upgradeFixedTemplate } from "../productState";
 import { textLayer, imageLayer, frontLabelDesign, BACK_TEMPLATE_ASPECT } from "../design";
-import { BACK_TEMPLATE_URL } from "../../data/products";
+import { BACK_TEMPLATE_URL, PRODUCT_BACK_URLS } from "../../data/products";
 
 describe("fixed template replacement", () => {
   it("updates all saved back labels without losing product information or custom artwork", () => {
@@ -14,6 +14,7 @@ describe("fixed template replacement", () => {
     }
     const next = upgradeFixedTemplate(state);
     for (const [slug, p] of Object.entries(next.products)) {
+      if (PRODUCT_BACK_URLS[slug]) continue;
       expect(p.info).toEqual(state.products[slug]?.info);
       expect(p.lot).toBe("MY-LOT");
       expect(p.design.layers.find((l) => l.id === custom.id)).toEqual(custom);

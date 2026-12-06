@@ -146,6 +146,22 @@ export function backLabelDesign(templateUrl = BACK_TEMPLATE_URL): Design {
   return { aspect: BACK_TEMPLATE_ASPECT, layers };
 }
 
+export const PRODUCT_BACK_ASPECT = 1280 / 1920;
+
+/** Product-specific finished back label: artwork is fixed; only roast date and best-before stay editable. */
+export function productBackDesign(url: string): Design {
+  const date = (role: "roast" | "tett", name: string, y: number) =>
+    textLayer({ name, role, text: `{${role}}`, x: 0.195, y, w: 0.275, h: 0.0155, fontFamily: "Montserrat", fontSize: 0.0155, weight: "700", lineHeight: 1, color: "#1a1208" });
+  return {
+    aspect: PRODUCT_BACK_ASPECT,
+    layers: [
+      imageLayer({ name: "Ürüne özel arka etiket", src: url, x: 0, y: 0, w: 1, h: 1, fit: "fill", locked: true }),
+      date("roast", "Roast date", 0.6825),
+      date("tett", "Best before", 0.7275),
+    ],
+  };
+}
+
 /** Front label: the product's own artwork, with optional date strip (hidden by default). */
 export function frontLabelDesign(): Design {
   const hidden = (l: TextLayer): TextLayer => ({ ...l, visible: false });

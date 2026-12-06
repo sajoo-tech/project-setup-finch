@@ -1,8 +1,8 @@
 import type { PrintSettings, ProductInfo, ProductState, StudioState, Template } from "../types";
 import { addMonths, todayIso } from "./dates";
-import { originCaptionLayers, originInfoLayers, tasteProfileLayers, backLabelDesign, BUILTIN_TEMPLATES, DATE_FIELD_FONT_SIZE, cloneDesign, levelLayers, PRODUCT_NAME_STYLE, TASTE_VALUE_STYLE, TASTE_VALUE_TOKENS, tasteValueHeight } from "./design";
+import { originCaptionLayers, originInfoLayers, tasteProfileLayers, backLabelDesign, BUILTIN_TEMPLATES, DATE_FIELD_FONT_SIZE, cloneDesign, levelLayers, PRODUCT_NAME_STYLE, TASTE_VALUE_STYLE, TASTE_VALUE_TOKENS, tasteValueHeight, productBackDesign } from "./design";
 import { randomLevels } from "./levels";
-import { BACK_TEMPLATE_URL, BASE_PRODUCTS } from "../data/products";
+import { BACK_TEMPLATE_URL, BASE_PRODUCTS, PRODUCT_BACK_URLS } from "../data/products";
 import productSheet from "../data/productSheet.json";
 import { tasteLines } from "./tokens";
 
@@ -37,10 +37,25 @@ export function newProductState(info: ProductInfo, shelfLife: number | null = 12
     lot: row?.lot ?? "",
     cert: row?.cert ?? "",
     grinds: [],
-    templateId: "tpl-back",
-    design: cloneDesign(backLabelDesign(BACK_TEMPLATE_URL)),
+    ...productBackFor(info.slug),
     updatedAt: Date.now(),
   };
+}
+
+export const PRODUCT_BACK_TEMPLATE_ID = "tpl-product-back";
+
+function productBackFor(slug: string): Pick<ProductState, "templateId" | "design"> {
+  const url = PRODUCT_BACK_URLS[slug];
+  return url ? { templateId: PRODUCT_BACK_TEMPLATE_ID, design: productBackDesign(url) } : { templateId: "tpl-back", design: cloneDesign(backLabelDesign(BACK_TEMPLATE_URL)) };
+}
+
+/** Switches products that have a finished back label to it; product data and dates are kept. */
+export function upgradeProductBackLabels(s: StudioState): StudioState {
+  const products = { ...s.products };
+  for (const [slug, p] of Object.entries(products)) {
+    if (PRODUCT_BACK_URLS[slug]) products[slug] = { ...p, ...productBackFor(slug) };
+  }
+  return { ...s, products };
 }
 
 export const defaultPrint = (main: string): PrintSettings => ({
