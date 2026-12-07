@@ -1,6 +1,6 @@
 # Ürüne özel arka etiketler
-- [ ] Colombia Supremo, Peru Papagayo Grade 1 ve Moka Pot Blend görsellerini ekle; yalnız iki tarih alanını açık bırak.
-- [ ] Kayıtlı tarihleri koruyan geçişi, telefon/bilgisayar görünümünü, PDF çıktısını ve testleri doğrula.
+- [x] Colombia Supremo, Peru Papagayo Grade 1 ve Moka Pot Blend arka etiket görsellerini ekle; yalnız kavurma ve T.E.T.T. tarih alanlarını açık bırak.
+- [x] Ürünlere özel etiket geçişini, kayıtlı tarihlerin korunmasını ve mevcut PDF/telefon-bilgisayar testlerini doğrula.
 
 # Son ZIP sürümü ve dengeli menşei alanı
 - [x] Son sürümün 19 ürününü, görsellerini ve baskı düzenleme özelliklerini aktar.
