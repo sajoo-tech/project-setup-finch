@@ -3,13 +3,17 @@ import { initialState, upgradeProductBackLabels } from "../productState";
 import { PRODUCT_BACK_URLS } from "../../data/products";
 
 describe("product-specific back labels", () => {
-  it("covers the ten supplied products", () => {
-    expect(Object.keys(PRODUCT_BACK_URLS)).toHaveLength(10);
+  it("covers the thirteen supplied products", () => {
+    expect(Object.keys(PRODUCT_BACK_URLS)).toHaveLength(13);
+    expect(PRODUCT_BACK_URLS["colombia-supremo"]).toBeTruthy();
+    expect(PRODUCT_BACK_URLS["peru-papagayo-grade-1"]).toBeTruthy();
+    expect(PRODUCT_BACK_URLS["moka-pot-blend"]).toBeTruthy();
   });
   it("only roast date and best before are editable", () => {
     const s = upgradeProductBackLabels(initialState());
-    const kenya = s.products["kenya-aa"];
-    expect(kenya?.design.layers.filter((l) => !l.locked).map((l) => l.role)).toEqual(["roast", "tett"]);
+    for (const slug of Object.keys(PRODUCT_BACK_URLS)) {
+      expect(s.products[slug]?.design.layers.filter((l) => !l.locked).map((l) => l.role)).toEqual(["roast", "tett"]);
+    }
     expect(s.products["peru-ecoforest"]?.templateId).toBe("tpl-back");
   });
   it("keeps saved dates", () => {
