@@ -22,3 +22,4 @@
 - Embed source PDF barcode clips with pdf-lib using uniform scaling; require source decoded/printed equality and decode the saved output again before enabling downloads, so neither regenerated nor unverified barcodes are exported.
 - Fixed origin panels use full-width value rows with separate captions and shared bounded text fitting; migrate only recognized fields so long source values remain complete without deleting custom artwork.
 - Use binary-search text fitting for canvas labels so editor and exports retain complete text at the largest size that fits.
+- Finished per-product back labels live in `src/assets/labels/back/<slug>.webp.asset.json`; only roast/best-before layers stay unlocked so the supplied artwork cannot be altered.
