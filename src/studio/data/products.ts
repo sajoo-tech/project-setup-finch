@@ -19,12 +19,10 @@ import productSheet from "./productSheet.json";
 
 export const BACK_TEMPLATE_URL = backTemplate.url;
 
-/** Finished per-product back labels, keyed by product slug (file name = slug). */
+/** Finished per-product back labels generated from the blank artwork and product sheet. */
 export const PRODUCT_BACK_URLS: Record<string, string> = Object.fromEntries(
-  Object.entries(import.meta.glob<{ url: string }>("@/assets/labels/back/*.webp.asset.json", { eager: true, import: "default" }))
-    .map(([path, a]) => [path.split("/").pop()!.replace(".webp.asset.json", ""), a.url]),
+  Object.keys(productSheet).map((slug) => [slug, "/labels/back/" + slug + ".svg"]),
 );
-
 type Seed = Omit<ProductInfo, "weight" | "subtitle"> & { weight?: string; subtitle?: string };
 
 /** subtitle "" = automatic ("Kategori · Menşei"). */
