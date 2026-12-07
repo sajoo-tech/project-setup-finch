@@ -1,6 +1,8 @@
 # Ürüne özel arka etiketler
-- [x] Colombia Supremo, Peru Papagayo Grade 1 ve Moka Pot Blend arka etiket görsellerini ekle; yalnız kavurma ve T.E.T.T. tarih alanlarını açık bırak.
-- [x] Ürünlere özel etiket geçişini, kayıtlı tarihlerin korunmasını ve mevcut PDF/telefon-bilgisayar testlerini doğrula.
+- [x] İlk 13 ürünün arka etiketlerini ve ortak şablon geçişini tamamla.
+- [x] Costa Rica Tarrazú, Decaf Kafeinsiz Türk Kahvesi, Peru Ecoforest, Peru Organic Decaf, Honduras ve Kolombiya Huila için ürün bilgili arka etiket katmanlarını ekle.
+- [x] Kavurma/T.E.T.T. tarihlerini ve öğütülme seçeneklerini boş bırak; ürünlerin eksik lot/sertifika kodlarını uydurma.
+- [ ] Yayında SVG şablon görüntüleme ve PDF çıktısını doğrula.
 
 # Son ZIP sürümü ve dengeli menşei alanı
 - [x] Son sürümün 19 ürününü, görsellerini ve baskı düzenleme özelliklerini aktar.
