@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { tasteLines } from "../tokens";
-import { tasteProfileLayers } from "../design";
+import { tasteProfileLayers, backLabelDesign } from "../design";
 
 describe("tat profili", () => {
   it("splits notes into ordered lines and lets each line be overridden", () => {
@@ -19,9 +19,10 @@ import { textLayer } from "../design";
 describe("tat profili onarımı", () => {
   it("removes stray text in the taste box and keeps exactly four lines", () => {
     const s = initialState();
-    const slug = s.order[0];
-    const product = slug ? s.products[slug] : undefined;
-    if (!slug || !product) throw new Error("Missing product");
+    const slug = "peru-organic-decaf";
+    const product = s.products[slug];
+    if (!product) throw new Error("Missing shared-template product");
+    product.design = backLabelDesign();
     product.design.layers.push(textLayer({ name: "Eski", text: "{aroma}{balance}{finish}", x: 0.05, y: 0.36, w: 0.25, h: 0.03, fontSize: 0.01 }));
     product.info.taste1 = "Karamel\nSütlü";
     const next = repairTasteBox(s);

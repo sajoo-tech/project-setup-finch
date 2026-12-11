@@ -53,7 +53,8 @@ function productBackFor(slug: string): Pick<ProductState, "templateId" | "design
 export function upgradeProductBackLabels(s: StudioState): StudioState {
   const products = { ...s.products };
   for (const [slug, p] of Object.entries(products)) {
-    if (PRODUCT_BACK_URLS[slug]) products[slug] = { ...p, ...productBackFor(slug) };
+    const hasGeneratedBack = p.design.layers.some((l) => l.type === "image" && l.src === `/labels/back/${slug}.svg`);
+    if (PRODUCT_BACK_URLS[slug] || hasGeneratedBack) products[slug] = { ...p, ...productBackFor(slug) };
   }
   return { ...s, products };
 }

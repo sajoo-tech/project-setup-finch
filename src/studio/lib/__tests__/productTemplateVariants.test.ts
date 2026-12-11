@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { initialState, builtInTemplates, upgradeSingleFixedTemplate, upgradeProductFrontImages } from "../productState";
-import { frontLabelDesign, textLayer } from "../design";
+import { frontLabelDesign, textLayer, backLabelDesign } from "../design";
 import { BACK_TEMPLATE_URL, BASE_PRODUCTS, PRODUCT_BACK_URLS } from "../../data/products";
 
 describe("single fixed back-label template", () => {
@@ -12,15 +12,21 @@ describe("single fixed back-label template", () => {
     expect(background?.type === "image" && background.src).toBe(BACK_TEMPLATE_URL);
   });
 
-  it("assigns the single fixed back template to every catalog product", () => {
+  it("uses supplied finished labels and keeps the shared template for the other products", () => {
     const state = initialState();
     expect(BASE_PRODUCTS).toHaveLength(19);
     for (const info of BASE_PRODUCTS) {
-      if (PRODUCT_BACK_URLS[info.slug]) continue;
       const product = state.products[info.slug];
-      expect(product?.templateId).toBe("tpl-back");
-      const background = product?.design.layers.find((layer) => layer.name === "Arka etiket şablonu");
-      expect(background?.type === "image" && background.src).toBe(BACK_TEMPLATE_URL);
+      if (PRODUCT_BACK_URLS[info.slug]) {
+        expect(product?.templateId).toBe("tpl-product-back");
+        const background = product?.design.layers.find((layer) => layer.name === "Ürüne özel arka etiket");
+        expect(background?.type === "image" && background.src).toBe(PRODUCT_BACK_URLS[info.slug]);
+        expect(background?.type === "image" && background.src.startsWith("/__l5e/assets-v1/")).toBe(true);
+      } else {
+        expect(product?.templateId).toBe("tpl-back");
+        const background = product?.design.layers.find((layer) => layer.name === "Arka etiket şablonu");
+        expect(background?.type === "image" && background.src).toBe(BACK_TEMPLATE_URL);
+      }
     }
   });
 
@@ -29,6 +35,7 @@ describe("single fixed back-label template", () => {
     const product = state.products["peru-organic-decaf"];
     if (!product) throw new Error("Missing product");
     const custom = textLayer({ name: "Custom", text: "Keep me", x: 0.1, y: 0.8, w: 0.3, h: 0.02 });
+    product.design = backLabelDesign();
     product.lot = "KENYA-LOT";
     product.templateId = "tpl-back-blue";
     product.design.layers = [

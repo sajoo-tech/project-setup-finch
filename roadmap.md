@@ -1,8 +1,8 @@
 # Ürüne özel arka etiketler
-- [x] İlk 13 ürünün arka etiketlerini ve ortak şablon geçişini tamamla.
-- [x] Costa Rica Tarrazú, Decaf Kafeinsiz Türk Kahvesi, Peru Ecoforest, Peru Organic Decaf, Honduras ve Kolombiya Huila için ürün bilgili arka etiket katmanlarını ekle.
-- [x] Kavurma/T.E.T.T. tarihlerini ve öğütülme seçeneklerini boş bırak; ürünlerin eksik lot/sertifika kodlarını uydurma.
-- [ ] Yayında SVG şablon görüntüleme ve PDF çıktısını doğrula.
+- [x] Gerçek yüklenen 13 özel arka etiketi ve otomatik çizim kullanılan 6 ürünü ayırt edip kullanıcıya bildir.
+- [x] Otomatik SVG çizimleri kaldır; gerçek etiketleri ve altı ürünün ortak şablonunu eski kayıtlarda da tarihleri koruyarak düzelt.
+- [x] 19 ürünü telefon ve bilgisayarda, yeni üç ürünün tarih kaydını ve altı A4 PDF çıktısını doğrula; 93 testi çalıştır.
+- [ ] Costa Rica Tarrazú, Decaf Kafeinsiz Türk Kahvesi, Peru Ecoforest, Peru Organic Decaf, Honduras ve Kolombiya Huila için kullanıcının gerçek görsellerini bekle.
 
 # Son ZIP sürümü ve dengeli menşei alanı
 - [x] Son sürümün 19 ürününü, görsellerini ve baskı düzenleme özelliklerini aktar.
