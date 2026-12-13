@@ -105,6 +105,8 @@ export interface ProductState {
   templateId: string;
   design: Design;
   updatedAt: number;
+  /** Optional Trendyol product linkage and stock summary. */
+  trendyol?: { groupId: string; variantCount?: number; totalStock?: number };
 }
 
 export interface Template {
