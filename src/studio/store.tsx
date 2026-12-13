@@ -40,7 +40,7 @@ function applyTrendyolContext(state: StudioState, payload: any): StudioState {
   const products = { ...state.products };
   const match = (name: string) => Object.keys(products).find((slug) => {
     const info = products[slug]?.info;
-    return info && normalizedProductName(info.name) === normalizedProductName(name);
+    const existing = normalizedProductName(info?.name || ""); const incomingName = normalizedProductName(name); return !!existing && !!incomingName && (existing === incomingName || existing.includes(incomingName) || incomingName.includes(existing));
   });
   for (const item of trendyolProducts) {
     const slug = match(String(item.title || ""));
