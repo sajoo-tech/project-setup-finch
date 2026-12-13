@@ -374,7 +374,15 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     const receive = async (event: MessageEvent) => {
       if (event.origin !== PARENT_ORIGIN || event.source !== window.parent) return;
       const message = event.data;
-      if (!message || message.channel !== BRIDGE_CHANNEL || message.type !== "SYNC_INIT") return;
+      if (!message || message.channel !== BRIDGE_CHANNEL) return;
+      if (message.type === "PRODUCT_CONTEXT_UPDATED") {
+        const updated = applyTrendyolContext(stateRef.current, message.payload || {});
+        setState(updated);
+        localStorage.setItem(KEY, JSON.stringify(updated));
+        sendToTrendyol("STUDIO_STATE_UPDATED", { state: updated });
+        return;
+      }
+      if (message.type !== "SYNC_INIT") return;
       try {
         const payload = message.payload || {};
         const remote = payload.cloudState?.state;
@@ -406,9 +414,14 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       }
     };
     window.addEventListener("message", receive);
-    sendToTrendyol("STUDIO_READY", { schemaVersion: 1 });
     return () => window.removeEventListener("message", receive);
   }, []);
+
+  useEffect(() => {
+    if (ready && typeof window !== "undefined" && window.parent !== window) {
+      sendToTrendyol("STUDIO_READY", { schemaVersion: 1 });
+    }
+  }, [ready]);
 
   // Autosave (debounced).
   useEffect(() => {
