@@ -3,11 +3,70 @@ import { toast } from "sonner";
 import type { Design, EditTarget, MediaItem, PrintSettings, ProductState, StudioState, Template } from "./types";
 import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, upgradeMissingInformation, upgradeDateFieldSize, upgradeBackTemplateSrc, upgradeTasteLines, repairTasteBox, upgradeSingleFixedTemplate, upgradeProductFrontImages, upgradeAfricanGold, upgradeOriginReadability, upgradeProductBackLabels, type ProductPatch } from "./lib/productState";
 import { BACK_TEMPLATE_URL, BASE_PRODUCTS } from "./data/products";
-import { addMediaFile, dataUrlToBlob, deleteMedia, isAccepted, listMedia, renameMedia } from "./lib/media";
+import { addMediaFile, dataUrlToBlob, deleteMedia, isAccepted, listMedia, renameMedia, exportMediaFiles, importRemoteMedia } from "./lib/media";
 import type { MediaUrls } from "./lib/images";
 import { cloneDesign, uid } from "./lib/design";
 
 const KEY = "forcoffee.studio.v2";
+
+const PARENT_ORIGIN = "https://for-coffee-trendyol-studio-seckinyalcings-9111s-projects.vercel.app";
+const BRIDGE_CHANNEL = "FORCOFFEE_LABEL_STUDIO";
+function sendToTrendyol(type: string, payload?: unknown) {
+  if (typeof window !== "undefined" && window.parent !== window) {
+    window.parent.postMessage({ channel: BRIDGE_CHANNEL, type, payload }, PARENT_ORIGIN);
+  }
+}
+function normalizedProductName(value: string) {
+  return value.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim();
+}
+function mergeStudioStates(local: StudioState, remote: StudioState): StudioState {
+  const products = { ...remote.products };
+  for (const [slug, item] of Object.entries(local.products)) {
+    const current = products[slug];
+    if (!current || (item.updatedAt || 0) > (current.updatedAt || 0)) products[slug] = item;
+  }
+  const templates = [...remote.templates];
+  for (const item of local.templates) {
+    const index = templates.findIndex((x) => x.id === item.id);
+    if (index < 0) templates.push(item);
+    else if ((item.updatedAt || 0) > (templates[index].updatedAt || 0)) templates[index] = item;
+  }
+  const order = [...remote.order, ...local.order.filter((slug) => !remote.order.includes(slug))];
+  return { ...remote, products, templates, order };
+}
+function applyTrendyolContext(state: StudioState, payload: any): StudioState {
+  const incoming = payload?.selectedProduct;
+  const trendyolProducts = Array.isArray(payload?.products) ? payload.products : [];
+  const products = { ...state.products };
+  const match = (name: string) => Object.keys(products).find((slug) => {
+    const info = products[slug]?.info;
+    return info && normalizedProductName(info.name) === normalizedProductName(name);
+  });
+  for (const item of trendyolProducts) {
+    const slug = match(String(item.title || ""));
+    if (!slug) continue;
+    const current = products[slug];
+    products[slug] = { ...current, trendyol: { groupId: item.groupId, variantCount: item.variantCount, totalStock: item.totalStock }, updatedAt: Date.now() };
+  }
+  if (incoming?.title) {
+    const slug = match(String(incoming.title));
+    if (slug) {
+      const current = products[slug];
+      const info = { ...current.info };
+      for (const [source, target] of [["code","code"],["origin","origin"],["region","region"],["altitude","altitude"],["variety","variety"],["process","process"],["body","body"],["acidity","acidity"],["roast","roastLevel"]] as const) {
+        if (incoming[source]) (info as any)[target] = String(incoming[source]);
+      }
+      if (incoming.tasting) info.notes = String(incoming.tasting);
+      products[slug] = {
+        ...current, info, roast: incoming.roastDate || current.roast,
+        tett: incoming.bestBefore || current.tett, lot: incoming.lot ?? current.lot,
+        cert: incoming.certificate ?? current.cert, updatedAt: Date.now(),
+      };
+    }
+  }
+  return { ...state, products };
+}
+
 const HISTORY_LIMIT = 80;
 
 interface Ctx {
@@ -275,6 +334,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const [histTick, setHistTick] = useState(0);
   const stateRef = useRef(state);
   stateRef.current = state;
+  const cloudSyncReady = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -307,6 +367,49 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+
+  // Parent bridge: hydrate from the shared Trendyol workspace, then keep state and media in sync.
+  useEffect(() => {
+    if (typeof window === "undefined" || window.parent === window) return;
+    const receive = async (event: MessageEvent) => {
+      if (event.origin !== PARENT_ORIGIN || event.source !== window.parent) return;
+      const message = event.data;
+      if (!message || message.channel !== BRIDGE_CHANNEL || message.type !== "SYNC_INIT") return;
+      try {
+        const payload = message.payload || {};
+        const remote = payload.cloudState?.state;
+        if (remote && typeof remote === "object") {
+          const migrated = mergeSaved(remote);
+          const merged = mergeStudioStates(stateRef.current, migrated);
+          const contextual = applyTrendyolContext(merged, payload);
+          setState(contextual);
+          localStorage.setItem(KEY, JSON.stringify(contextual));
+        } else {
+          const contextual = applyTrendyolContext(stateRef.current, payload);
+          setState(contextual);
+          localStorage.setItem(KEY, JSON.stringify(contextual));
+        }
+        if (Array.isArray(payload.media) && payload.media.length) await importRemoteMedia(payload.media);
+        const list = await listMedia();
+        setMedia(list.map((m) => m.item));
+        setMediaUrls(Object.fromEntries(list.map((m) => [m.item.id, m.url])));
+        cloudSyncReady.current = true;
+        sendToTrendyol("SYNC_ACK", { hasCloudState: !!remote, mediaCount: list.length, schemaVersion: 1 });
+        sendToTrendyol("STUDIO_STATE_UPDATED", { state: stateRef.current });
+        const remoteIds = new Set((payload.media || []).map((item: any) => item.id));
+        const localFiles = await exportMediaFiles();
+        for (const file of localFiles) {
+          if (!remoteIds.has(file.item.id)) sendToTrendyol("MEDIA_FILE_UPSERT", file);
+        }
+      } catch (error) {
+        sendToTrendyol("SYNC_ERROR", { message: error instanceof Error ? error.message : "Senkronizasyon tamamlanamadı." });
+      }
+    };
+    window.addEventListener("message", receive);
+    sendToTrendyol("STUDIO_READY", { schemaVersion: 1 });
+    return () => window.removeEventListener("message", receive);
+  }, []);
+
   // Autosave (debounced).
   useEffect(() => {
     if (!ready) return;
@@ -315,6 +418,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(KEY, JSON.stringify(state));
         setSavedAt(Date.now());
         setSavedState(state);
+        if (cloudSyncReady.current) sendToTrendyol("STUDIO_STATE_UPDATED", { state });
       } catch {
         toast.error("Otomatik kayıt başarısız: tarayıcı depolama alanı dolu.");
       }
@@ -390,6 +494,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         const { item, url } = await addMediaFile(f, f.name);
         added.push(item);
         setMedia((m) => [item, ...m]);
+        if (cloudSyncReady.current) sendToTrendyol("MEDIA_FILE_UPSERT", { item, blob: f });
         setMediaUrls((u) => ({ ...u, [item.id]: url }));
       } catch (e) {
         rejected.push(f.name);
@@ -404,6 +509,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const removeMedia = useCallback(async (id: string) => {
     await deleteMedia(id);
     setMedia((m) => m.filter((x) => x.id !== id));
+    if (cloudSyncReady.current) sendToTrendyol("MEDIA_FILE_DELETE", { id });
     setMediaUrls((u) => {
       const n = { ...u };
       delete n[id];
@@ -414,6 +520,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const renameMediaItem = useCallback(async (id: string, name: string) => {
     await renameMedia(id, name);
     setMedia((m) => m.map((x) => (x.id === id ? { ...x, name } : x)));
+    if (cloudSyncReady.current) sendToTrendyol("MEDIA_META_UPDATE", { id, name });
   }, []);
 
   const saveNow = useCallback(() => {
