@@ -106,7 +106,7 @@ export interface ProductState {
   design: Design;
   updatedAt: number;
   /** Optional Trendyol product linkage and stock summary. */
-  trendyol?: { groupId: string; variantCount?: number; totalStock?: number };
+  trendyol?: { groupId: string; variantCount?: number; totalStock?: number; minPrice?: number | null; maxPrice?: number | null; variants?: Record<string, unknown>[] };
 }
 
 export interface Template {
