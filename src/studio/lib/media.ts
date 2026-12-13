@@ -76,3 +76,25 @@ export async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
   const res = await fetch(dataUrl);
   return res.blob();
 }
+
+export type RemoteMediaItem = MediaItem & { url: string };
+
+export async function exportMediaFiles(): Promise<{ item: MediaItem; blob: Blob }[]> {
+  const rows = (await tx<Row[]>("readonly", (s) => s.getAll() as IDBRequest<Row[]>)) ?? [];
+  return rows.map(({ blob, ...item }) => ({ item, blob }));
+}
+
+export async function importRemoteMedia(items: RemoteMediaItem[]): Promise<void> {
+  for (const item of items) {
+    if (!item?.id || !item.url) continue;
+    const response = await fetch(item.url);
+    if (!response.ok) throw new Error(`Görsel indirilemedi: ${item.name}`);
+    const blob = await response.blob();
+    const record: Row = {
+      id: item.id, name: item.name, type: item.type || blob.type || "image/png",
+      size: blob.size, width: item.width || 0, height: item.height || 0,
+      createdAt: item.createdAt || Date.now(), blob,
+    };
+    await tx("readwrite", (s) => s.put(record));
+  }
+}
