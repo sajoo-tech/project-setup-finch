@@ -431,7 +431,19 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(KEY, JSON.stringify(state));
         setSavedAt(Date.now());
         setSavedState(state);
-        if (cloudSyncReady.current) sendToTrendyol("STUDIO_STATE_UPDATED", { state });
+        if (cloudSyncReady.current) {
+          sendToTrendyol("STUDIO_STATE_UPDATED", { state });
+          Object.values(state.products).forEach((product) => {
+            if (product.trendyol?.groupId) {
+              sendToTrendyol("PRODUCT_META_UPDATED", {
+                groupId: product.trendyol.groupId,
+                roastDate: product.roast || "",
+                lot: product.lot || "",
+                certificate: product.cert || "",
+              });
+            }
+          });
+        }
       } catch {
         toast.error("Otomatik kayıt başarısız: tarayıcı depolama alanı dolu.");
       }
