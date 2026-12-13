@@ -59,7 +59,7 @@ Hedef: Basit bir etiket yazdırma ekranı yerine, tüm tasarım ve baskı işlem
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://bean-to-label.lovable.app
+**Live app**: https://project-setup-finch.lovable.app
 
 ## Build with Lovable
 
