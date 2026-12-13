@@ -155,4 +155,5 @@ export interface StudioState {
   templates: Template[];
   print: PrintSettings;
   target: EditTarget;
+  updatedAt?: number;
 }
