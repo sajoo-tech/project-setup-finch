@@ -46,7 +46,7 @@ function applyTrendyolContext(state: StudioState, payload: any): StudioState {
     const slug = match(String(item.title || ""));
     if (!slug) continue;
     const current = products[slug];
-    products[slug] = { ...current, trendyol: { groupId: item.groupId, variantCount: item.variantCount, totalStock: item.totalStock }, updatedAt: Date.now() };
+    products[slug] = { ...current, trendyol: { groupId: item.groupId, variantCount: item.variantCount, totalStock: item.totalStock, minPrice: item.minPrice ?? null, maxPrice: item.maxPrice ?? null, variants: Array.isArray(item.variants) ? item.variants : [] }, updatedAt: Date.now() };
   }
   if (incoming?.title) {
     const slug = match(String(incoming.title));
