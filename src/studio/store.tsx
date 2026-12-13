@@ -32,7 +32,13 @@ function mergeStudioStates(local: StudioState, remote: StudioState): StudioState
     else if ((item.updatedAt || 0) > (templates[index].updatedAt || 0)) templates[index] = item;
   }
   const order = [...remote.order, ...local.order.filter((slug) => !remote.order.includes(slug))];
-  return { ...remote, products, templates, order };
+  const localIsNewer = (local.updatedAt || 0) > (remote.updatedAt || 0);
+  return {
+    ...remote,
+    ...(localIsNewer ? { print: local.print, target: local.target } : {}),
+    products, templates, order,
+    updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
+  };
 }
 function applyTrendyolContext(state: StudioState, payload: any): StudioState {
   const incoming = payload?.selectedProduct;
@@ -428,11 +434,13 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     const t = setTimeout(() => {
       try {
-        localStorage.setItem(KEY, JSON.stringify(state));
-        setSavedAt(Date.now());
-        setSavedState(state);
+        const persistedState = { ...state, updatedAt: Date.now() };
+        stateRef.current = persistedState;
+        localStorage.setItem(KEY, JSON.stringify(persistedState));
+        setSavedAt(persistedState.updatedAt);
+        setSavedState(persistedState);
         if (cloudSyncReady.current) {
-          sendToTrendyol("STUDIO_STATE_UPDATED", { state });
+          sendToTrendyol("STUDIO_STATE_UPDATED", { state: persistedState });
           Object.values(state.products).forEach((product) => {
             if (product.trendyol?.groupId) {
               sendToTrendyol("PRODUCT_META_UPDATED", {
