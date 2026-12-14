@@ -102,7 +102,7 @@ export function originInfoLayers(): TextLayer[] {
   ] as const).map(([name, text], index) => textLayer({
     name: `Menşei · ${name}`, text, x: 0.638, y: (ORIGIN_ROW_CENTERS[index]! - 24) / 2000,
     w: 0.311, h: 0.024, fontFamily: "Oswald", fontSize: 0.022,
-    lineHeight: 1.03, align: "left", color: TASTE_VALUE_STYLE.color, weight: "500",
+    lineHeight: 1.03, align: "left", color: TASTE_VALUE_STYLE.color, weight: "400",
   }));
 }
 
