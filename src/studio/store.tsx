@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { Design, EditTarget, MediaItem, PrintSettings, ProductState, StudioState, Template } from "./types";
-import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, upgradeMissingInformation, upgradeDateFieldSize, upgradeBackTemplateSrc, upgradeTasteLines, repairTasteBox, upgradeSingleFixedTemplate, upgradeProductFrontImages, upgradeAfricanGold, upgradeOriginReadability, upgradeProductBackLabels, type ProductPatch } from "./lib/productState";
+import { applyProductPatch, initialState, mergeSaved, upgradeSubtitle, upgradeProductSheet, upgradeProductNames, upgradeTasteValues, upgradeBatchPrint, upgradeFixedTemplate, upgradeLevels, upgradeLabelInformation, upgradeMissingInformation, upgradeDateFieldSize, upgradeBackTemplateSrc, upgradeTasteLines, repairTasteBox, upgradeSingleFixedTemplate, upgradeProductFrontImages, upgradeAfricanGold, upgradeOriginReadability, upgradeProductBackLabels, upgradeToOnlyTemplate, type ProductPatch } from "./lib/productState";
 import { BACK_TEMPLATE_URL, BASE_PRODUCTS } from "./data/products";
 import { addMediaFile, dataUrlToBlob, deleteMedia, isAccepted, listMedia, renameMedia, exportMediaFiles, importRemoteMedia } from "./lib/media";
 import type { MediaUrls } from "./lib/images";
@@ -327,6 +327,15 @@ function upgradeProductBacks(s: StudioState): StudioState {
   return next;
 }
 
+const ONLY_TEMPLATE_KEY = "forcoffee.upgrade.only-template.2026-12-14.v1";
+function upgradeOnlyTemplate(s: StudioState): StudioState {
+  if (localStorage.getItem(ONLY_TEMPLATE_KEY)) return s;
+  const next = upgradeToOnlyTemplate(s);
+  localStorage.setItem(KEY, JSON.stringify(next));
+  localStorage.setItem(ONLY_TEMPLATE_KEY, "1");
+  return next;
+}
+
 export function StudioProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<StudioState>(initialState);
   const [ready, setReady] = useState(false);
@@ -353,6 +362,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
         s = upgradeAfricanGoldInformation(s);
         s = upgradeOriginTypography(s);
         s = upgradeProductBacks(s);
+        s = upgradeOnlyTemplate(s);
       } catch {
         s = initialState();
       }

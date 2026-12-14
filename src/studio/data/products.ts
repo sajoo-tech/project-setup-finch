@@ -14,16 +14,13 @@ import espressoAfricanGold from "@/assets/labels/espressoafricangold.webp.asset.
 import filter from "@/assets/labels/specialfilterblend.webp.asset.json";
 import turkDecaf from "@/assets/labels/turkdecaf.png.asset.json";
 import peruDecaf from "@/assets/labels/perudecaf.png.asset.json";
-import backTemplate from "@/assets/labels/back-label-balanced.webp.asset.json";
+import backTemplate from "@/assets/labels/back-label-single.webp.asset.json";
 import productSheet from "./productSheet.json";
 
 export const BACK_TEMPLATE_URL = backTemplate.url;
 
-/** Finished per-product back labels, keyed by product slug (file name = slug). */
-export const PRODUCT_BACK_URLS: Record<string, string> = Object.fromEntries(
-  Object.entries(import.meta.glob<{ url: string }>("@/assets/labels/back/*.webp.asset.json", { eager: true, import: "default" }))
-    .map(([path, a]) => [path.split("/").pop()!.replace(".webp.asset.json", ""), a.url]),
-);
+/** Per-product finished back labels were retired: every product uses the single template. */
+export const PRODUCT_BACK_URLS: Record<string, string> = {};
 type Seed = Omit<ProductInfo, "weight" | "subtitle"> & { weight?: string; subtitle?: string };
 
 /** subtitle "" = automatic ("Kategori · Menşei"). */

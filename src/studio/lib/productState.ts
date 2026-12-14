@@ -49,6 +49,14 @@ function productBackFor(slug: string): Pick<ProductState, "templateId" | "design
   return url ? { templateId: PRODUCT_BACK_TEMPLATE_ID, design: productBackDesign(url) } : { templateId: "tpl-back", design: cloneDesign(backLabelDesign(BACK_TEMPLATE_URL)) };
 }
 
+/** One-time: every product and saved template moves to the single back template; product data, dates and grinds are kept. */
+export function upgradeToOnlyTemplate(s: StudioState): StudioState {
+  const products = Object.fromEntries(Object.entries(s.products).map(([slug, p]) => [slug, { ...p, templateId: "tpl-back", design: cloneDesign(backLabelDesign(BACK_TEMPLATE_URL)) }]));
+  const templates = builtInTemplates();
+  const target = s.target.kind === "template" ? { kind: "template" as const, id: "tpl-back" } : s.target;
+  return { ...s, products, templates, target };
+}
+
 /** Switches products that have a finished back label to it; product data and dates are kept. */
 export function upgradeProductBackLabels(s: StudioState): StudioState {
   const products = { ...s.products };
